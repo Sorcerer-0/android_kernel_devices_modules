@@ -1166,7 +1166,10 @@ static int bs_psy_get_property(struct power_supply *psy,
 
 		if (bm->gm1->fixed_uisoc != 0xffff) {
 			val->intval = bm->gm1->fixed_uisoc;
-		} else if (bs_data->bat_capacity > 0) {
+		} else if (bs_data->bat_capacity > 0 ||
+			(bs_data->bat_capacity == 0 && bm->gm1->init_flag == 1 &&
+			bm_update_psy_property(bm->gm1, VOLTAGE_NOW) < 3600)) {
+			/* a real 0% has to reach userspace for a clean shutdown */
 			val->intval = bs_data->bat_capacity;
 		} else if (bm->gm1 != NULL) {
 			static int last_soc = -1;
