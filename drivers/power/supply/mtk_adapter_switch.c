@@ -90,6 +90,13 @@ void mtk_check_ta_status(struct mtk_charger *info)
 		adapter_switch_err("%s ret_ta_switch:%d, prtocol_state:%d\n",
 			__func__, state, info->protocol_state);
 		mtk_selected_adapter_ready(info);
+	} else if (info->protocol_state == RUN_ON_PD &&
+		   info->ta_capability == WO_APDO_TA &&
+		   info->ta_status[PD] == TA_ATTACH) {
+		/* the source may advertise PPS only after a later Source_Cap */
+		mtk_selected_adapter_ready(info);
+		if (info->ta_capability == APDO_TA)
+			adapter_switch_err("%s PPS became available\n", __func__);
 	}
 }
 
