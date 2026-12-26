@@ -1021,6 +1021,20 @@ static enum power_supply_property battery_props[] = {
 	POWER_SUPPLY_PROP_CONSTANT_CHARGE_VOLTAGE,
 };
 
+/* capacity of the aged battery in 0.1 mAh */
+static int bm_get_learned_qmax(struct mtk_battery *gm)
+{
+	int design = gm->fg_table_cust_data.fg_profile[0].q_max * 10;
+	int aging;
+
+	aging = gm->algo.active ? gm->algo.aging_factor :
+		gm->daemon_data.aging_factor;
+	if (aging < 5000 || aging > 10000)
+		aging = 10000;
+
+	return design / 100 * aging / 100;
+}
+
 static int bm_update_psy_property(struct mtk_battery *gm, enum bm_psy_prop prop)
 {
 	int ret_val = 0, ret = 0;
@@ -1076,7 +1090,7 @@ static int bm_update_psy_property(struct mtk_battery *gm, enum bm_psy_prop prop)
 		ret_val = gm->fg_table_cust_data.fg_profile[0].q_max * 10;
 		break;
 	case QMAX:
-		ret_val = gm->daemon_data.qmxa_t_0ma;
+		ret_val = bm_get_learned_qmax(gm);
 		break;
 	default:
 		break;
