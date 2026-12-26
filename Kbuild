@@ -827,7 +827,12 @@ snd-soc-mtk-common-y := \
     sound/soc/mediatek/common/mtk-usb-offload-ops.o \
     sound/soc/mediatek/common/mtk-sram-manager.o \
     sound/soc/mediatek/common/mtk-sp-pcm-ops.o \
-    sound/soc/mediatek/common/mtk-afe-debug.o
+    sound/soc/mediatek/common/mtk-afe-debug.o \
+    sound/soc/mediatek/common/mtk-usip.o
+# /dev/usip: the audio HAL hands the speech gain table to the modem through it
+CFLAGS_sound/soc/mediatek/common/mtk-usip.o := -DCONFIG_MTK_ECCCI_DRIVER=1 \
+    -iquote $(DM)/drivers/misc/mediatek/ccci_gen95/include/mt-plat \
+    -I$(DM)/drivers/misc/mediatek/audio_ipi/include
 
 obj-m += snd-soc-mt6789-afe.o
 snd-soc-mt6789-afe-y := \

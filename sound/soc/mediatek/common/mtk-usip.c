@@ -14,7 +14,7 @@
 #include <linux/dma-mapping.h>
 #include <linux/notifier.h>
 
-#include <mt-plat/mtk_ccci_common.h>
+#include "mtk_ccci_common.h"
 #include "audio_messenger_ipi.h"
 #include "audio_task.h"
 #include "audio_speech_msg_id.h"
@@ -238,13 +238,13 @@ static void usip_get_addr(void)
 	unsigned int r_rw_size;
 
 	phys_addr = get_smem_phy_start_addr(0, SMEM_USER_RAW_USIP, &size_o);
-	if (phys_addr == 0) {
+	if (phys_addr == 0 || size_o <= 0) {
 		pr_info("%s(), cannot get emi addr from ccci", __func__);
 		usip.memory_ready = false;
 	} else {
 		usip.memory_ready = true;
 
-		get_md_resv_mem_info(&r_rw_base, &r_rw_size, &srw_base, &srw_size);
+		get_md_resv_mem_info(0, &r_rw_base, &r_rw_size, &srw_base, &srw_size);
 		pr_info("%s(), 0x%lx %d 0x%lx %d 0x%lx", __func__,
 			(unsigned long)r_rw_base, r_rw_size, (unsigned long)srw_base, srw_size,
 			(unsigned long)phys_addr);
