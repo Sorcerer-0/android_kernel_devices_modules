@@ -1016,7 +1016,7 @@ static void mt6375_enable_wd_one_minute_timer(struct mt6375_tcpc_data *ddata,
 		alarm_cancel(&ddata->wd_one_minute_timer);
 }
 
-static enum alarmtimer_restart
+static void
 mt6375_wd_one_minute_timer_handler(struct alarm *alarm, ktime_t now)
 {
 	struct mt6375_tcpc_data *ddata = container_of(alarm,
@@ -1024,7 +1024,6 @@ mt6375_wd_one_minute_timer_handler(struct alarm *alarm, ktime_t now)
 						      wd_one_minute_timer);
 
 	schedule_delayed_work(&ddata->wd_one_minute_dwork, 0);
-	return ALARMTIMER_NORESTART;
 }
 
 static void mt6375_wd_one_minute_dwork_handler(struct work_struct *work)
