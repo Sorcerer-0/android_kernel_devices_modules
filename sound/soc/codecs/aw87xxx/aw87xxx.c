@@ -13,6 +13,7 @@
 #include <linux/workqueue.h>
 #include <sound/control.h>
 #include <sound/soc.h>
+#include "../../mediatek/common/mtk-sp-spk-amp.h"
 #include "aw87xxx.h"
 #include "aw87xxx_log.h"
 #include "aw87xxx_pid_reg.h"
@@ -1017,6 +1018,9 @@ static int aw87xxx_i2c_probe(struct i2c_client *client)
 	g_aw87xxx_dev_cnt++;
 	list_add(&aw87xxx->list, &g_aw87xxx_list);
 	mutex_unlock(&g_aw87xxx_mutex_lock);
+
+	/* let the speaker widget switch the PA through mtk_spk_set_ext_pa() */
+	mtk_spk_register_ext_pa(aw87xxx_set_profile);
 
 	AW_DEV_LOGI(aw87xxx->dev, "succeed");
 	return 0;
