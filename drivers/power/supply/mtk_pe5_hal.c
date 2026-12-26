@@ -88,12 +88,22 @@ static inline int to_chgclass_adc(enum pe50_adc_channel chan)
 	return -EOPNOTSUPP;
 }
 
+/* a single lost PD message must not tear down the whole charging session */
+#define PE50_TA_MSG_RETRY	3
+#define PE50_TA_MSG_RETRY_MS	50
+
 int pe50_hal_get_ta_output(struct chg_alg_device *alg, int *mV, int *mA)
 {
-	int ret;
+	int ret, i;
 	struct pe50_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
 
-	ret = adapter_dev_get_output(hal->adapter, mV, mA);
+	for (i = 0; i < PE50_TA_MSG_RETRY; i++) {
+		if (i)
+			msleep(PE50_TA_MSG_RETRY_MS);
+		ret = adapter_dev_get_output(hal->adapter, mV, mA);
+		if (ret == MTK_ADAPTER_OK || ret == MTK_ADAPTER_NOT_SUPPORT)
+			break;
+	}
 	if (ret < 0)
 		return ret;
 	return (ret == MTK_ADAPTER_OK) ? 0 : -ret;
@@ -102,15 +112,17 @@ int pe50_hal_get_ta_output(struct chg_alg_device *alg, int *mV, int *mA)
 int pe50_hal_get_ta_status(struct chg_alg_device *alg,
 			   struct pe50_ta_status *status)
 {
-	int ret;
+	int ret, i;
 	struct pe50_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
-	struct adapter_status _status;
-	_status.temperature = 0;
-	_status.ocp = 0;
-	_status.ovp = 0;
-	_status.otp = 0;
+	struct adapter_status _status = {};
 
-	ret = adapter_dev_get_status(hal->adapter, &_status);
+	for (i = 0; i < PE50_TA_MSG_RETRY; i++) {
+		if (i)
+			msleep(PE50_TA_MSG_RETRY_MS);
+		ret = adapter_dev_get_status(hal->adapter, &_status);
+		if (ret == MTK_ADAPTER_OK || ret == MTK_ADAPTER_NOT_SUPPORT)
+			break;
+	}
 	if (ret < 0)
 		return ret;
 	if (ret != MTK_ADAPTER_OK)
