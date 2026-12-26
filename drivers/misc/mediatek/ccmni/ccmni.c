@@ -23,6 +23,7 @@
  *
  ****************************************************************************/
 #include <linux/netdevice.h>
+#include <net/gro.h>
 #include <linux/etherdevice.h>
 #include <linux/ip.h>
 #include <linux/of.h>
@@ -257,13 +258,13 @@ static inline unsigned int napi_gro_list_flush(struct ccmni_instance *ccmni)
 	unsigned int rx_count;
 
 	napi = ccmni->napi;
-	rx_count = napi->rx_count;
+	rx_count = napi->gro.rx_count;
 
 	napi_gro_flush(napi, false);
-	if (napi->rx_count) {
-		netif_receive_skb_list(&napi->rx_list);
-		INIT_LIST_HEAD(&napi->rx_list);
-		napi->rx_count = 0;
+	if (napi->gro.rx_count) {
+		netif_receive_skb_list(&napi->gro.rx_list);
+		INIT_LIST_HEAD(&napi->gro.rx_list);
+		napi->gro.rx_count = 0;
 	}
 
 	return rx_count;
