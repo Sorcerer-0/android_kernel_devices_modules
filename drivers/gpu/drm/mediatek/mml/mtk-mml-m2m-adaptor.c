@@ -1157,7 +1157,7 @@ static int mml_m2m_enum_fmt_mplane(struct file *file, void *fh,
 static int mml_m2m_g_fmt_mplane(struct file *file, void *fh,
 				struct v4l2_format *f)
 {
-	struct mml_m2m_ctx *ctx = fh_to_ctx(fh);
+	struct mml_m2m_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mml_m2m_frame *frame = ctx_get_frame(ctx, f->type);
 
 	*f = frame->format;
@@ -1274,7 +1274,7 @@ static void m2m_set_format(struct mml_frame_data *data, struct mml_buffer *buf,
 static int mml_m2m_s_fmt_mplane(struct file *file, void *fh,
 				struct v4l2_format *f)
 {
-	struct mml_m2m_ctx *ctx = fh_to_ctx(fh);
+	struct mml_m2m_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mml_m2m_frame *frame = ctx_get_frame(ctx, f->type);
 	struct mml_frame_data *mml_frame = ctx_get_submit_frame(ctx, f->type);
 	struct mml_buffer *mml_buf = ctx_get_submit_buffer(ctx, f->type);
@@ -1343,7 +1343,7 @@ static int mml_m2m_s_fmt_mplane(struct file *file, void *fh,
 static int mml_m2m_try_fmt_mplane(struct file *file, void *fh,
 				  struct v4l2_format *f)
 {
-	struct mml_m2m_ctx *ctx = fh_to_ctx(fh);
+	struct mml_m2m_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	if (!m2m_try_fmt_mplane(f, ctx))
 		return -EINVAL;
@@ -1369,7 +1369,7 @@ static void v4l2_rect_to_mml_rect(struct v4l2_rect *src, struct mml_rect *dst)
 static int mml_m2m_g_selection(struct file *file, void *fh,
 			       struct v4l2_selection *s)
 {
-	struct mml_m2m_ctx *ctx = fh_to_ctx(fh);
+	struct mml_m2m_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mml_m2m_frame *frame;
 	struct mml_frame_dest *dest;
 	bool valid = false;
@@ -1408,7 +1408,7 @@ static int mml_m2m_g_selection(struct file *file, void *fh,
 static int mml_m2m_s_selection(struct file *file, void *fh,
 			       struct v4l2_selection *s)
 {
-	struct mml_m2m_ctx *ctx = fh_to_ctx(fh);
+	struct mml_m2m_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mml_m2m_frame *frame = ctx_get_frame(ctx, s->type);
 	struct mml_frame_dest *dest;
 	struct v4l2_rect r;
@@ -1600,7 +1600,7 @@ static int mml_m2m_open(struct file *file)
 	file->private_data = &ctx->fh;
 	ctx->fh.m2m_ctx = ctx->m2m_ctx;
 	ctx->fh.ctrl_handler = &ctx->ctrl_handler;
-	v4l2_fh_add(&ctx->fh);
+	v4l2_fh_add(&ctx->fh, file);
 
 	mutex_unlock(&v4l2_dev->m2m_mutex);
 
@@ -1660,7 +1660,7 @@ static int mml_m2m_release(struct file *file)
 
 		mutex_lock(&v4l2_dev->m2m_mutex);
 		file->private_data = NULL;
-		v4l2_fh_del(&ctx->fh);
+		v4l2_fh_del(&ctx->fh, file);
 		v4l2_fh_exit(&ctx->fh);
 		mutex_unlock(&v4l2_dev->m2m_mutex);
 
