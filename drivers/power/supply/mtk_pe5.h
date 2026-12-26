@@ -50,6 +50,7 @@ enum pe50_adc_channel {
 	PE50_ADCCHAN_TCHG,
 	PE50_ADCCHAN_VOUT,
 	PE50_ADCCHAN_VSYS,
+	PE50_ADCCHAN_TPCB,
 	PE50_ADCCHAN_MAX,
 };
 
@@ -183,6 +184,8 @@ struct pe50_algo_data {
 	enum pe50_thermal_level tta_level;
 	enum pe50_thermal_level tdvchg_level;
 	enum pe50_thermal_level tswchg_level;
+	enum pe50_thermal_level tpcb_level;
+	int ffc_hyst[2];		/* mV, applied after a step down */
 	int input_current_limit;
 	int cv_limit;
 	u32 start_soc_max;		/* algo start soc upper bound */
@@ -197,6 +200,20 @@ struct pe50_algo_data {
 };
 
 /* Setting from dtsi */
+enum pe50_ffc_table {
+	PE50_FFC_COOL,
+	PE50_FFC_NORMAL,
+	PE50_FFC_WARM,
+	PE50_FFC_MAX,
+};
+
+#define PE50_FFC_STEP_MAX	3
+
+struct pe50_ffc_step {
+	u32 vbat[PE50_FFC_STEP_MAX];	/* mV, upper limit of the step */
+	u32 ita[PE50_FFC_STEP_MAX];	/* mA, TA current in the step */
+};
+
 struct pe50_algo_desc {
 	u32 polling_interval;		/* polling interval */
 	u32 vbat_cv;			/* vbat constant voltage */
@@ -237,6 +254,16 @@ struct pe50_algo_desc {
 	u32 tbat_recovery_area;
 	u32 tdvchg_recovery_area;
 	u32 tswchg_recovery_area;
+	int tpcb_level_def[PE50_THERMAL_MAX];	/* board temp level */
+	int tpcb_curlmt[PE50_THERMAL_MAX];	/* board temp current limit */
+	u32 tpcb_recovery_area;
+	struct pe50_ffc_step ffc[PE50_FFC_MAX];
+	bool ffc_en;			/* Transsion current steps present */
+	bool ffc_cool_en;		/* use the cool battery table */
+	u32 ffc_temp[2];		/* cool and warm battery limits */
+	u32 ffc_aged_cycle[3];		/* battery cycles, ascending */
+	u32 ffc_aged_cv[3];		/* uV, for ffc_aged_cycle */
+	bool ffc_aged_en;
 	u32 ifod_threshold;		/* FOD current threshold */
 	u32 rsw_min;			/* min rsw */
 	u32 ircmp_rbat;			/* IR compensation's rbat */
@@ -329,6 +356,7 @@ extern int pe50_hal_reset_vbusovp_alarm(struct chg_alg_device *alg,
 extern int pe50_hal_get_adc(struct chg_alg_device *alg, enum chg_idx chgidx,
 			    enum pe50_adc_channel chan, int *val);
 extern int pe50_hal_get_soc(struct chg_alg_device *alg, u32 *soc);
+extern int pe50_hal_get_battery_cycle(struct chg_alg_device *alg);
 extern int pe50_hal_is_adapter_ready(struct chg_alg_device *alg);
 extern int pe50_hal_set_cv(struct chg_alg_device *alg, enum chg_idx chgidx,
                              u32 uv);

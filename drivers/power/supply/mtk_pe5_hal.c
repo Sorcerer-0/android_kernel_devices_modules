@@ -3,6 +3,7 @@
  * Copyright (c) 2020 MediaTek Inc.
  */
 
+#include <linux/thermal.h>
 #include "charger_class.h"
 #include "mtk_charger.h"
 #include "mtk_pe5.h"
@@ -47,6 +48,7 @@ struct pe50_hal {
 	int support_ta_cnt;
 	struct power_supply *bat_psy;
 	struct power_supply *bat_manager_psy;
+	struct thermal_zone_device *tz_pcb;
 };
 
 static inline int to_chgtyp(enum chg_idx idx)
@@ -638,6 +640,36 @@ out:
 	return ret;
 }
 
+static int pe50_get_tpcb(struct pe50_hal *hal, int *val)
+{
+	int ret, temp;
+
+	if (IS_ERR_OR_NULL(hal->tz_pcb)) {
+		hal->tz_pcb = thermal_zone_get_zone_by_name("ap_ntc");
+		if (IS_ERR(hal->tz_pcb))
+			return -EOPNOTSUPP;
+	}
+	ret = thermal_zone_get_temp(hal->tz_pcb, &temp);
+	if (ret)
+		return ret;
+	*val = temp / 1000;
+	return 0;
+}
+
+/* Number of full battery cycles, or a negative error */
+int pe50_hal_get_battery_cycle(struct chg_alg_device *alg)
+{
+	struct power_supply *psy = power_supply_get_by_name("battery");
+	union power_supply_propval val = {0,};
+	int ret;
+
+	if (!psy)
+		return -ENODEV;
+	ret = power_supply_get_property(psy, POWER_SUPPLY_PROP_CYCLE_COUNT, &val);
+	power_supply_put(psy);
+	return ret < 0 ? ret : val.intval;
+}
+
 int pe50_hal_get_adc(struct chg_alg_device *alg, enum chg_idx chgidx,
 		     enum pe50_adc_channel chan, int *val)
 {
@@ -646,6 +678,8 @@ int pe50_hal_get_adc(struct chg_alg_device *alg, enum chg_idx chgidx,
 	struct pe50_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
 	int _chan = to_chgclass_adc(chan);
 
+	if (chan == PE50_ADCCHAN_TPCB)
+		return pe50_get_tpcb(hal, val);
 	if (chgtyp < 0)
 		return chgtyp;
 	if (_chan < 0)
