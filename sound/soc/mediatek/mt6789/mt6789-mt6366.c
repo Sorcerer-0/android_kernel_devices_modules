@@ -121,18 +121,48 @@ static const char *const tran_on_off_str[] = { "Off", "On" };
 static const struct soc_enum tran_on_off_enum =
 	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(tran_on_off_str), tran_on_off_str);
 
+/* Item order and profile names follow the factory driver; the HAL relies on them */
+static const char *const tran_aw87xxx_scene_str[] = {
+	"Off", "On", "SpeakerUp", "SpeakerDown", "FM", "Vocie", "Voip",
+	"Ringtone", "Receiver", "Bypass", "SpeakerUpNoPass",
+	"SpeakerDownNoPass",
+};
+static char *const tran_aw87xxx_scene[][2] = {
+	{ "Off", "Off" },
+	{ "Music", "Music" },
+	{ "Top_Left_Bypass", "Off" },
+	{ "Off", "Bot_Right_Bypass" },
+	{ "Low_pwr", "Low_pwr" },
+	{ "Voice", "Voice" },
+	{ "Voip", "Voip" },
+	{ "Ring", "Ring" },
+	{ "Receiver", "Off" },
+	{ "MMI_Bypass", "MMI_Bypass" },
+	{ "Top_Left", "Off" },
+	{ "Off", "Bot_Right" },
+};
+static const struct soc_enum tran_aw87xxx_scene_enum =
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(tran_aw87xxx_scene_str),
+			    tran_aw87xxx_scene_str);
+
 static int tran_aw87xxx_sw_get(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	ucontrol->value.integer.value[0] = g_tran_aw87xxx_sw;
+	ucontrol->value.enumerated.item[0] = g_tran_aw87xxx_sw;
 	return 0;
 }
 
 static int tran_aw87xxx_sw_put(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	g_tran_aw87xxx_sw = ucontrol->value.integer.value[0] ? 1 : 0;
-	mtk_spk_set_ext_pa(g_tran_aw87xxx_sw != 0);
+	unsigned int scene = ucontrol->value.enumerated.item[0];
+
+	if (scene >= ARRAY_SIZE(tran_aw87xxx_scene))
+		return -EINVAL;
+
+	g_tran_aw87xxx_sw = scene;
+	mtk_spk_set_ext_pa_scene(tran_aw87xxx_scene[scene][0],
+				 tran_aw87xxx_scene[scene][1]);
 	return 0;
 }
 
@@ -152,7 +182,7 @@ static int tran_2n1_sw_put(struct snd_kcontrol *kcontrol,
 
 static const struct snd_kcontrol_new mt6789_mt6366_controls[] = {
 	SOC_DAPM_PIN_SWITCH(EXT_SPK_AMP_W_NAME),
-	SOC_ENUM_EXT("Tran_Aw87xxx_Speaker_Switch", tran_on_off_enum,
+	SOC_ENUM_EXT("Tran_Aw87xxx_Speaker_Switch", tran_aw87xxx_scene_enum,
 		     tran_aw87xxx_sw_get, tran_aw87xxx_sw_put),
 	SOC_ENUM_EXT("Tran_2N1_Speaker_Switch", tran_on_off_enum,
 		     tran_2n1_sw_get, tran_2n1_sw_put),

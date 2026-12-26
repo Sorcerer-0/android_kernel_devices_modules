@@ -128,5 +128,6 @@ int mtk_spk_recv_ipi_buf_from_dsp(int8_t *buffer,
 				  uint32_t *buf_len);
 void mtk_spk_register_ext_pa(int (*set_profile)(int dev_idx, char *profile));
 int mtk_spk_set_ext_pa(bool enable);
+int mtk_spk_set_ext_pa_scene(char *prof0, char *prof1);
 #endif
 

@@ -436,6 +436,29 @@ int mtk_spk_set_ext_pa(bool enable)
 }
 EXPORT_SYMBOL(mtk_spk_set_ext_pa);
 
+/*
+ * Pick a profile for each amplifier. The scene sticks until the speaker path
+ * powers down, so mtk_spk_set_ext_pa(true) does not put "Music" back.
+ */
+int mtk_spk_set_ext_pa_scene(char *prof0, char *prof1)
+{
+	int r0, r1;
+
+	mutex_lock(&g_ext_pa_lock);
+	if (!g_ext_pa_set_profile) {
+		mutex_unlock(&g_ext_pa_lock);
+		return 0;
+	}
+
+	r0 = g_ext_pa_set_profile(0, prof0);
+	r1 = g_ext_pa_set_profile(1, prof1);
+	g_ext_pa_state = strcmp(prof0, "Off") || strcmp(prof1, "Off");
+	mutex_unlock(&g_ext_pa_lock);
+	pr_info("%s: %s/%s r0=%d r1=%d\n", __func__, prof0, prof1, r0, r1);
+	return r0 ? r0 : r1;
+}
+EXPORT_SYMBOL(mtk_spk_set_ext_pa_scene);
+
 static const struct i2c_device_id mtk_spk_i2c_id[] = {
 	{ "speaker_amp", 0},
 	{}
