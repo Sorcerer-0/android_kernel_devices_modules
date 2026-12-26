@@ -1136,13 +1136,33 @@ static int mtk_mm_heap_dma_buf_end_cpu_access_partial(struct dma_buf *dmabuf,
 	return 0;
 }
 
+static struct sg_table *
+mtk_mm_heap_map_cached(struct dma_buf_attachment *attachment,
+	enum dma_data_direction direction)
+{
+	return heap_map_cached(attachment, direction, mtk_mm_heap_map_dma_buf);
+}
+
+static struct sg_table *
+system_heap_map_cached(struct dma_buf_attachment *attachment,
+	enum dma_data_direction direction)
+{
+	return heap_map_cached(attachment, direction, system_heap_map_dma_buf);
+}
+
+static void system_heap_detach_cached(struct dma_buf *dmabuf,
+				      struct dma_buf_attachment *attachment)
+{
+	heap_release_cached(dmabuf, attachment, system_heap_unmap_dma_buf);
+	system_heap_detach(dmabuf, attachment);
+}
+
 static const struct dma_buf_ops mtk_mm_heap_buf_ops = {
 	/* 1 attachment can only map 1 iova */
-	.cache_sgt_mapping = 1,
 	.attach = system_heap_attach,
-	.detach = system_heap_detach,
-	.map_dma_buf = mtk_mm_heap_map_dma_buf,
-	.unmap_dma_buf = system_heap_unmap_dma_buf,
+	.detach = system_heap_detach_cached,
+	.map_dma_buf = mtk_mm_heap_map_cached,
+	.unmap_dma_buf = heap_unmap_cached,
 	.begin_cpu_access = system_heap_dma_buf_begin_cpu_access,
 	.end_cpu_access = system_heap_dma_buf_end_cpu_access,
 	.begin_cpu_access_partial =
@@ -1157,11 +1177,10 @@ static const struct dma_buf_ops mtk_mm_heap_buf_ops = {
 
 static const struct dma_buf_ops system_heap_buf_ops = {
 	/* 1 attachment can only map 1 iova */
-	.cache_sgt_mapping = 1,
 	.attach = system_heap_attach,
-	.detach = system_heap_detach,
-	.map_dma_buf = system_heap_map_dma_buf,
-	.unmap_dma_buf = system_heap_unmap_dma_buf,
+	.detach = system_heap_detach_cached,
+	.map_dma_buf = system_heap_map_cached,
+	.unmap_dma_buf = heap_unmap_cached,
 	.begin_cpu_access = system_heap_dma_buf_begin_cpu_access,
 	.end_cpu_access = system_heap_dma_buf_end_cpu_access,
 	.mmap = system_heap_mmap,
@@ -1173,11 +1192,10 @@ static const struct dma_buf_ops system_heap_buf_ops = {
 
 static const struct dma_buf_ops mtk_slc_heap_buf_ops = {
 	/* 1 attachment can only map 1 iova */
-	.cache_sgt_mapping = 1,
 	.attach = system_heap_attach,
-	.detach = system_heap_detach,
-	.map_dma_buf = system_heap_map_dma_buf,
-	.unmap_dma_buf = system_heap_unmap_dma_buf,
+	.detach = system_heap_detach_cached,
+	.map_dma_buf = system_heap_map_cached,
+	.unmap_dma_buf = heap_unmap_cached,
 	.begin_cpu_access = system_heap_dma_buf_begin_cpu_access,
 	.end_cpu_access = mtk_slc_dma_buf_end_cpu_access,
 	.mmap = system_heap_mmap,
@@ -1441,12 +1459,10 @@ static long mtk_get_pool_size(struct dma_heap *heap)
 
 static const struct dma_heap_ops system_heap_ops = {
 	.allocate = system_heap_allocate,
-	.get_pool_size = mtk_get_pool_size,
 };
 
 static const struct dma_heap_ops mtk_mm_heap_ops = {
 	.allocate = mtk_mm_heap_allocate,
-	.get_pool_size = mtk_get_pool_size,
 };
 
 static const struct dma_heap_ops mtk_slc_heap_ops = {

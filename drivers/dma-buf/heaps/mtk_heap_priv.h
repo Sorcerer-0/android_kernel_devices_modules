@@ -92,7 +92,65 @@ struct dma_heap_attachment {
 
 	bool uncached;
 	u32 ssid;
+
+	/* mapping kept until detach, see heap_map_cached() */
+	struct sg_table *cached_sgt;
+	enum dma_data_direction cached_dir;
 };
+
+/*
+ * The dma-buf core dropped dma_buf_ops.cache_sgt_mapping. MTK importers rely
+ * on it: one attachment is mapped once and stays mapped until it is detached,
+ * so an unmap must not invalidate CPU caches or stop begin/end_cpu_access()
+ * from syncing a buffer the hardware still uses. Keep that behaviour here.
+ * Map and unmap callbacks are called with the reservation lock held.
+ */
+static inline struct sg_table *
+heap_map_cached(struct dma_buf_attachment *attachment,
+		enum dma_data_direction direction,
+		struct sg_table *(*map)(struct dma_buf_attachment *,
+					enum dma_data_direction))
+{
+	struct dma_heap_attachment *a = attachment->priv;
+	struct sg_table *sgt;
+
+	if (a->cached_sgt) {
+		if (a->cached_dir != direction &&
+		    a->cached_dir != DMA_BIDIRECTIONAL)
+			return ERR_PTR(-EBUSY);
+		return a->cached_sgt;
+	}
+
+	sgt = map(attachment, direction);
+	if (!IS_ERR_OR_NULL(sgt)) {
+		a->cached_sgt = sgt;
+		a->cached_dir = direction;
+	}
+	return sgt;
+}
+
+static inline void heap_unmap_cached(struct dma_buf_attachment *attachment,
+				     struct sg_table *table,
+				     enum dma_data_direction direction)
+{
+	/* the mapping is released by heap_release_cached() on detach */
+}
+
+static inline void
+heap_release_cached(struct dma_buf *dmabuf,
+		    struct dma_buf_attachment *attachment,
+		    void (*unmap)(struct dma_buf_attachment *,
+				  struct sg_table *, enum dma_data_direction))
+{
+	struct dma_heap_attachment *a = attachment->priv;
+
+	dma_resv_lock(dmabuf->resv, NULL);
+	if (a->cached_sgt) {
+		unmap(attachment, a->cached_sgt, a->cached_dir);
+		a->cached_sgt = NULL;
+	}
+	dma_resv_unlock(dmabuf->resv);
+}
 
 struct mtk_heap_dev_info {
 	struct device           *dev;
@@ -180,7 +238,6 @@ int dmabuf_trace_mark_write(char *fmt, ...);
 /* common function */
 static void __maybe_unused dmabuf_release_check(const struct dma_buf *dmabuf)
 {
-	dma_addr_t iova = 0x0;
 	const char *device_name = NULL;
 	int attach_cnt = 0;
 	struct dma_buf_attachment *attach_obj;
@@ -200,18 +257,12 @@ static void __maybe_unused dmabuf_release_check(const struct dma_buf *dmabuf)
 
 		/* dump all attachment info */
 		list_for_each_entry(attach_obj, &dmabuf->attachments, node) {
-			iova = (dma_addr_t)0;
-
 			attach_cnt++;
-			if (attach_obj->sgt && dev_iommu_fwspec_get(attach_obj->dev))
-				iova = sg_dma_address(attach_obj->sgt->sgl);
-
 			device_name = dev_name(attach_obj->dev);
 			dmabuf_dump(NULL,
-				    "attach[%d]: iova:0x%-12lx attr:%-4lx dir:%-2d dev:%s\n",
-				    attach_cnt, (unsigned long)iova,
+				    "attach[%d]: attr:%-4lx dev:%s\n",
+				    attach_cnt,
 				    attach_obj->dma_map_attrs,
-				    attach_obj->dir,
 				    device_name);
 		}
 		dmabuf_dump(NULL, "Total %d devices attached\n\n", attach_cnt);
