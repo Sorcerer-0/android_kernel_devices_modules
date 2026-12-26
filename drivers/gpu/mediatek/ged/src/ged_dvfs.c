@@ -7,6 +7,8 @@
 #include <linux/sched.h>
 #include <linux/module.h>
 
+void MTKGPUQoS_mode_ratio(int mode);
+
 #if defined(CONFIG_MTK_GPUFREQ_V2)
 #include <ged_gpufreq_v2.h>
 #include <gpufreq_v2.h>

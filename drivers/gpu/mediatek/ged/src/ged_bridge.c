@@ -4,6 +4,7 @@
  */
 
 #include <linux/kernel.h>
+#include <linux/thermal.h>
 #include <mtk_gpu_utility.h>
 
 #include "ged_base.h"
@@ -173,6 +174,23 @@ int ged_bridge_gpu_timestamp(
 }
 
 //-----------------------------------------------------------------------------
+static int ged_read_gpu_temperature(void)
+{
+	static const char * const zones[] = { "gpu2", "gpu1" };
+	int hottest = THERMAL_TEMP_INVALID;
+	size_t index;
+
+	for (index = 0; index < ARRAY_SIZE(zones); index++) {
+		struct thermal_zone_device *zone;
+		int temperature;
+
+		zone = thermal_zone_get_zone_by_name(zones[index]);
+		if (!IS_ERR(zone) && !thermal_zone_get_temp(zone, &temperature))
+			hottest = max(hottest, temperature);
+	}
+	return hottest;
+}
+
 int ged_bridge_gpu_hint_to_cpu(
 		struct GED_BRIDGE_IN_GPU_HINT_TO_CPU *in,
 		struct GED_BRIDGE_OUT_GPU_HINT_TO_CPU *out)
@@ -184,8 +202,11 @@ int ged_bridge_gpu_hint_to_cpu(
 	out->boost_flag = ret;
 
 #ifndef CONFIG_MTK_GPU_LEGACY
-	if (in->hint == 10)
-		out->boost_flag = gpufreq_get_cur_temperature();
+	if (in->hint == 10) {
+		out->boost_flag = ged_read_gpu_temperature();
+		if (out->boost_flag == THERMAL_TEMP_INVALID)
+			out->eError = GED_ERROR_FAIL;
+	}
 #endif /* CONFIG_MTK_GPU_LEGACY */
 
 	if (in->hint <= 1)

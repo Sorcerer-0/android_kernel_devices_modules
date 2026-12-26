@@ -13,7 +13,7 @@
 #include <linux/slab.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
-#include <linux/fb.h>
+#include "mtk_disp_notify.h"
 #include <linux/vmalloc.h>
 #include <mtk_gpu_utility.h>
 #if defined(CONFIG_MTK_GPUFREQ_V2)
@@ -1201,21 +1201,20 @@ static struct notifier_block ged_fb_notifier;
 static int ged_fb_notifier_callback(struct notifier_block *self,
 	unsigned long event, void *data)
 {
-	struct fb_event *evdata = data;
 	int blank;
 
 	/* If we aren't interested in this event, skip it immediately ... */
-	if (event != FB_EVENT_BLANK)
+	if (event != MTK_DISP_EVENT_BLANK || !data)
 		return 0;
 
-	blank = *(int *)evdata->data;
+	blank = *(int *)data;
 
 	switch (blank) {
-	case FB_BLANK_UNBLANK:
+	case MTK_DISP_BLANK_UNBLANK:
 		g_ui32EventStatus |= GED_EVENT_LCD;
 		ged_dvfs_probe_signal(GED_GAS_SIGNAL_EVENT);
 		break;
-	case FB_BLANK_POWERDOWN:
+	case MTK_DISP_BLANK_POWERDOWN:
 		g_ui32EventStatus &= ~GED_EVENT_LCD;
 		ged_dvfs_probe_signal(GED_GAS_SIGNAL_EVENT);
 		break;
@@ -3103,7 +3102,7 @@ GED_ERROR ged_hal_init(void)
 	}
 
 	ged_fb_notifier.notifier_call = ged_fb_notifier_callback;
-	if (fb_register_client(&ged_fb_notifier))
+	if (mtk_disp_notifier_register("ged", &ged_fb_notifier))
 		GED_LOGE("Register fb_notifier fail!\n");
 
 	err = ged_sysfs_create_file(hal_kobj, &kobj_attr_eb_dvfs_policy);
@@ -3428,6 +3427,11 @@ ERROR:
 //-----------------------------------------------------------------------------
 void ged_hal_exit(void)
 {
+	if (ged_fb_notifier.notifier_call) {
+		mtk_disp_notifier_unregister(&ged_fb_notifier);
+		ged_fb_notifier.notifier_call = NULL;
+	}
+
 	ged_sysfs_remove_file(hal_kobj, &kobj_attr_eb_dvfs_policy);
 	ged_sysfs_remove_file(hal_kobj, &kobj_attr_eb_dvfs_kpi);
 	ged_sysfs_remove_file(hal_kobj, &kobj_attr_v_table);

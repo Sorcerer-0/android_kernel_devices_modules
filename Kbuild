@@ -320,6 +320,7 @@ mtk_gpufreq_mt6789-y := \
     drivers/gpu/mediatek/gpufreq/v2_legacy/gpuppm_legacy.o \
     drivers/gpu/mediatek/gpufreq/v2_legacy/gpufreq_history_mt6789.o
 
+CFLAGS_drivers/gpu/mediatek/ged/src/ged_hal.o += -I$(DM)/drivers/gpu/drm/mediatek/mediatek_v2
 obj-m += ged.o
 ged-y := \
     drivers/gpu/mediatek/ged/src/ged.o \
