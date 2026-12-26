@@ -167,7 +167,7 @@ static void ocp81375_enable(int channel)
 	ktime_t ktime;
 
 	if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-		BUG();
+		return;
 
 	if (ocp81375_device.ch[channel].timeout_ms &&
 	    ocp81375_device.ch[channel].mode == OCP81375_MODE_FLASH) {
@@ -205,7 +205,7 @@ static void ocp81375_disable(int channel)
 
 	val = ocp81375_read_reg(ocp81375_device.client, OCP81375_REG_ENABLE);
 	if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-		BUG();
+		return;
 
 	if (ocp81375_device.ch[channel].mode == OCP81375_MODE_FLASH)
 		hrtimer_cancel(&ocp81375_device.ch[channel].timer);
@@ -322,12 +322,13 @@ static int ocp81375_ioctl(unsigned int cmd, unsigned long arg)
 	struct flashlight_dev_arg *fl_arg = (struct flashlight_dev_arg *)arg;
 	int channel = fl_arg->channel;
 
+	if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
+		return -EINVAL;
+
 	switch (cmd) {
 	case FLASH_IOC_SET_TIME_OUT_TIME_MS:
 		if (debug_mask)
 			pr_info("FLASH_IOC_SET_TIME_OUT_TIME_MS(%d): %d\n", channel, fl_arg->arg);
-		if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-			BUG();
 		ocp81375_device.ch[channel].timeout_ms = fl_arg->arg;
 		break;
 
@@ -336,8 +337,6 @@ static int ocp81375_ioctl(unsigned int cmd, unsigned long arg)
 			pr_info("FLASH_IOC_SET_DUTY(%d): %d\n", channel, fl_arg->arg);
 		if (fl_arg->arg < 0)
 			fl_arg->arg = 0;
-		if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-			BUG();
 		if (fl_arg->arg >= ocp81375_device.ch[channel].duty_num)
 			fl_arg->arg = ocp81375_device.ch[channel].duty_num - 1;
 		ocp81375_device.ch[channel].current_ma =
@@ -346,17 +345,17 @@ static int ocp81375_ioctl(unsigned int cmd, unsigned long arg)
 		ocp81375_set_current(channel, ocp81375_device.ch[channel].current_ma);
 		break;
 
+#ifdef FLASH_IOC_SET_CURRENT
 	case FLASH_IOC_SET_CURRENT:
 		if (debug_mask)
 			pr_info("FLASH_IOC_SET_CURRENT(%d): %d\n", channel, fl_arg->arg);
 		if (fl_arg->arg >= 2000)
 			fl_arg->arg = 1999;
-		if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-			BUG();
 		ocp81375_device.ch[channel].current_ma = fl_arg->arg;
 		ocp81375_device.ch[channel].duty = 0;
 		ocp81375_set_current(channel, fl_arg->arg);
 		break;
+#endif
 
 	case FLASH_IOC_SET_ONOFF:
 		if (debug_mask)
@@ -378,8 +377,6 @@ static int ocp81375_ioctl(unsigned int cmd, unsigned long arg)
 		break;
 
 	case FLASH_IOC_GET_DUTY_NUMBER:
-		if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-			BUG();
 		if (debug_mask)
 			pr_info("FLASH_IOC_GET_DUTY_NUMBER(%d)\n",
 				ocp81375_device.ch[channel].duty_num);
@@ -395,8 +392,6 @@ static int ocp81375_ioctl(unsigned int cmd, unsigned long arg)
 	case FLASH_IOC_GET_DUTY_CURRENT:
 		if (debug_mask)
 			pr_info("FLASH_IOC_GET_DUTY_CURRENT(%d): %d\n", channel, fl_arg->arg);
-		if ((unsigned int)channel >= OCP81375_CHANNEL_NUM)
-			BUG();
 		if (fl_arg->arg >= ocp81375_device.ch[channel].duty_num)
 			fl_arg->arg = ocp81375_device.ch[channel].duty_num - 1;
 		fl_arg->arg = ocp81375_device.ch[channel].current_table[fl_arg->arg];
@@ -409,10 +404,12 @@ static int ocp81375_ioctl(unsigned int cmd, unsigned long arg)
 		fl_arg->arg = 0;
 		break;
 
+#ifdef FLASH_IOC_GENERATE_DEV_PARA
 	case FLASH_IOC_GENERATE_DEV_PARA:
 		if (debug_mask)
 			pr_info("FLASH_IOC_GENERATE_DEV_PARA(%d): %d\n", channel, fl_arg->arg);
 		break;
+#endif
 
 	default:
 		if (_IOC_NR(cmd) == 254) {
@@ -462,7 +459,7 @@ static ssize_t ocp81375_strobe_store(struct flashlight_arg fl_arg)
 	int level = fl_arg.level;
 
 	if ((unsigned int)fl_arg.channel >= OCP81375_CHANNEL_NUM)
-		BUG();
+		return -EINVAL;
 	if (level < 0)
 		level = 0;
 	if (level >= ocp81375_device.ch[fl_arg.channel].duty_num)
