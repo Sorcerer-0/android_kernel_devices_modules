@@ -871,6 +871,8 @@ ccflags-y += -I$(DM)/drivers/misc/mediatek/flashlight \
              -DCONFIG_MTK_TRUSTED_MEMORY_SUBSYSTEM=1 \
              -DCONFIG_MTK_SECURE_MEM_SUPPORT=1
 
+# selects the device table; without it no flashlight is ever registered
+CFLAGS_drivers/misc/mediatek/flashlight/flashlight-device.o += -DCONFIG_MTK_FLASHLIGHT_OCP81375=1
 obj-m += flashlight.o
 flashlight-y := \
     drivers/misc/mediatek/flashlight/flashlight-core.o \
