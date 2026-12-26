@@ -577,8 +577,11 @@ stop_repeat:
 	dev_info(info->dev, "%s select cap_idx[%d], power limit[%d,%dW]\n",
 			    __func__, apdo_idx, data->pwr_lmt, data->pdp);
 out:
-	if (ret != MTK_ADAPTER_OK)
+	if (ret != MTK_ADAPTER_OK) {
 		dev_notice(info->dev, "%s fail(%d)\n", __func__, ret);
+		/* leave PPS so that a fixed PDO can be requested again */
+		pd_set_cap(dev, MTK_PD_APDO_END, 5000, 3000);
+	}
 	return ret;
 }
 

@@ -136,6 +136,7 @@ struct pe50_algo_data {
 	/* Algorithm */
 	bool inited;
 	bool ta_ready;
+	u32 ta_auth_fail_cnt;
 	bool run_once;
 	bool is_swchg_en;
 	bool is_dvchg_en[PE50_DVCHG_MAX];

@@ -73,6 +73,9 @@ int pe50_get_log_level(void)
 	 BIT(EVT_IBATOCP) | BIT(EVT_VOUTOVP) | BIT(EVT_VDROVP) | \
 	 BIT(EVT_IBUSUCP_FALL))
 
+/* the manager polls readiness a few times per 10 s cycle */
+#define PE50_TA_AUTH_RETRY_MAX	6
+
 #define PE50_RESET_NOTIFY \
 	(BIT(EVT_DETACH) | BIT(EVT_HARDRESET))
 
@@ -3446,6 +3449,7 @@ static bool pe50_is_ta_rdy(struct pe50_algo_info *info)
 		if (ret < 0)
 			return false;
 		data->ta_ready = true;
+		data->ta_auth_fail_cnt = 0;
 	}
 	return true;
 }
@@ -3517,6 +3521,7 @@ static inline int __pe50_plugout_reset(struct pe50_algo_info *info,
 
 	PE50_DBG("++\n");
 	data->ta_ready = false;
+	data->ta_auth_fail_cnt = 0;
 	memset(auth_data, 0, sizeof(*auth_data));
 	pe50_algo_data_partial_reset(info);
 	return pe50_stop(info, sinfo);
@@ -3960,6 +3965,7 @@ static int pe50_is_algo_ready(struct chg_alg_device *alg)
 		PE50_INFO("detach/hardreset happened\n");
 		data->notify &= ~PE50_RESET_NOTIFY;
 		data->ta_ready = false;
+		data->ta_auth_fail_cnt = 0;
 		memset(auth_data, 0, sizeof(*auth_data));
 	}
 	mutex_unlock(&data->notify_lock);
@@ -4004,8 +4010,25 @@ static int pe50_is_algo_ready(struct chg_alg_device *alg)
 		goto out;
 	}
 
+	/*
+	 * An adapter that advertises PPS but keeps failing authentication
+	 * must not stay claimed by this algorithm: the fixed 9 V fallback
+	 * would never run and charging would be stuck at 5 V.
+	 */
+	if (data->ta_auth_fail_cnt >= PE50_TA_AUTH_RETRY_MAX) {
+		ret = ALG_TA_NOT_SUPPORT;
+		goto out;
+	}
 	if (!pe50_is_ta_rdy(info)) {
 		ret = pe50_hal_is_adapter_ready(alg);
+		if (ret == ALG_READY) {
+			/* keep the PD fallback off the adapter while retrying */
+			if (++data->ta_auth_fail_cnt >= PE50_TA_AUTH_RETRY_MAX) {
+				PE50_ERR("TA authentication failed %u times, give up\n",
+					 data->ta_auth_fail_cnt);
+				ret = ALG_TA_NOT_SUPPORT;
+			}
+		}
 		goto out;
 	}
 	ret = ALG_READY;
