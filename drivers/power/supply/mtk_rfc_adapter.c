@@ -946,13 +946,15 @@ static int rfc_suspend(struct device *dev)
 		mutex_unlock(&rfc->lock);
 		return -EBUSY;
 	}
-	__pm_stay_awake(rfc->ws);
+	/*
+	 * Don't take rfc->ws here: activating a wakeup source is reported as a
+	 * wakeup event and makes the PM core abort the suspend in progress.
+	 */
 	if (rfc->authenticated && !rfc_connected(rfc))
 		rfc_reset(rfc);
 	ret = rfc_release(rfc);
 	if (!ret)
 		rfc->suspended = true;
-	__pm_relax(rfc->ws);
 	mutex_unlock(&rfc->lock);
 	return ret;
 }
