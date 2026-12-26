@@ -265,7 +265,7 @@ ccflags-y += -I$(DM)/drivers/gpu/drm/mediatek/mediatek_v2 \
              -Wno-shift-op-parentheses -Wno-format -Wno-missing-braces \
              -Wno-macro-redefined -Wno-frame-larger-than -Wno-switch \
              -Wno-misleading-indentation -Wno-int-conversion -Wno-visibility \
-             -Wno-c23-extensions -Wno-implicit-function-declaration \
+             -Wno-c23-extensions \
              -Wno-compare-distinct-pointer-types -Wno-logical-op-parentheses
 
 obj-m += mtk_sync.o
@@ -465,13 +465,6 @@ mcDrvModule-y := \
 # 9. Batch 1: Storage & DMA
 ccflags-y += -I$(KS)/drivers/dma/mediatek \
              -I$(DM)/drivers/dma/mediatek
-
-obj-m += ufs-mediatek-mod.o
-ufs-mediatek-mod-y := \
-    drivers/ufs/ufs-mediatek.o \
-    drivers/ufs/ufs-mediatek-sysfs.o \
-    drivers/ufs/ufs-mediatek-mimic.o \
-    drivers/ufs/ufs-mediatek-mbrain.o
 
 obj-m += mtk-cqdma.o
 mtk-cqdma-y := drivers/dma/mediatek/mtk-cqdma.o
@@ -742,6 +735,7 @@ sspm_v3-y := \
     drivers/misc/mediatek/sspm/v3/sspm_sysfs.o \
     drivers/misc/mediatek/sspm/v3/sspm_timesync.o
 
+CFLAGS_drivers/misc/mediatek/qos/mtk_qos_bound.o += -DCONFIG_MTK_TINYSYS_SSPM_SUPPORT=1
 obj-m += mtk_qos.o
 mtk_qos-y := \
     drivers/misc/mediatek/qos/mtk_qos_common.o \
@@ -1084,6 +1078,10 @@ VCODEC_CFLAGS := -I$(DM)/drivers/media/platform/mtk-vcodec \
                  -DCONFIG_VIDEO_MEDIATEK_VCU=1 \
                  -DCONFIG_VIDEO_MEDIATEK_VCODEC=1 \
                  -include $(DM)/include/dt-bindings/memory/mtk-memory-port.h
+
+
+
+
 
 obj-m += mtk-vcu.o
 mtk-vcu-y := \
