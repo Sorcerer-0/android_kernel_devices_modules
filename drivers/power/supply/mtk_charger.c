@@ -641,6 +641,11 @@ static void mtk_charger_parse_dt(struct mtk_charger *info,
 				info->fast_charging_indicator |= PDC_ID;
 			of_node_put(alg_np);
 			alg_np = of_find_compatible_node(NULL, NULL,
+						"mediatek,charger,hvdcp20");
+			if (of_device_is_available(alg_np))
+				info->fast_charging_indicator |= HVDCP20_ID;
+			of_node_put(alg_np);
+			alg_np = of_find_compatible_node(NULL, NULL,
 						"mediatek,charger,pe2");
 			if (of_device_is_available(alg_np))
 				info->fast_charging_indicator |= PE2_ID;
@@ -1177,6 +1182,9 @@ static ssize_t Charging_mode_show(struct device *dev,
 		break;
 	case PE2_ID:
 		alg_name = "PE2";
+		break;
+	case HVDCP20_ID:
+		alg_name = "HVDCP20";
 		break;
 	case PDC_ID:
 		alg_name = "PDC";
@@ -2999,6 +3007,21 @@ static bool charger_init_algo(struct mtk_charger *info)
 		idx++;
 	}
 
+	if (info->fast_charging_indicator & HVDCP20_ID) {
+		alg = get_chg_alg_by_name("hvdcp20");
+		info->alg[idx] = alg;
+		if (alg == NULL)
+			chr_err("get hvdcp20 fail\n");
+		else {
+			chr_err("get hvdcp20 success\n");
+			alg->config = info->config;
+			alg->alg_id = HVDCP20_ID;
+			chg_alg_init_algo(alg);
+			register_chg_alg_notifier(alg, &info->chg_alg_nb);
+		}
+		idx++;
+	}
+
 	if (info->fast_charging_indicator & PE2_ID) {
 		alg = get_chg_alg_by_name("pe2");
 		info->alg[idx] = alg;
@@ -3149,6 +3172,7 @@ static int mtk_charger_plug_out(struct mtk_charger *info)
 
 	chr_err("%s\n", __func__);
 	info->chr_type = POWER_SUPPLY_TYPE_UNKNOWN;
+	info->pe5_used = false;
 	info->charger_thread_polling = false;
 	info->dpdmov_stat = false;
 	info->lst_dpdmov_stat = false;

@@ -667,6 +667,7 @@ struct mtk_charger {
 	struct battery_thermal_protection_data thermal;
 
 	struct chg_alg_device *alg[MAX_ALG_NO];
+	bool pe5_used;		/* PE5.0 ran since the adapter was plugged in */
 	int lst_rnd_alg_idx;
 	bool alg_new_arbitration;
 	bool alg_unchangeable;

@@ -156,6 +156,10 @@ static bool support_fast_charging(struct mtk_charger *info)
 		    ((alg->alg_id & info->fast_charging_indicator) == 0))
 			continue;
 
+		/* An RFC adapter keeps its D+/D- route: no HVDCP handshake there. */
+		if (alg->alg_id == HVDCP20_ID && info->pe5_used)
+			continue;
+
 		charger_dev_qc_is_detect(info->chg1_dev, &qc_is_detect);
 		charger_dev_get_protocol(info->chg1_dev, &qc_chg_type);
 		if(qc_is_detect == true && alg->alg_id  != PE5_ID) {
@@ -175,6 +179,9 @@ static bool support_fast_charging(struct mtk_charger *info)
 		chr_debug("%s %s ret:%s, prtocol_state:%d\n",
 			__func__, dev_name(&alg->dev),
 			chg_alg_state_to_str(state), info->protocol_state);
+
+		if (state == ALG_RUNNING && alg->alg_id == PE5_ID)
+			info->pe5_used = true;
 
 		if (state == ALG_READY || state == ALG_RUNNING) {
 			info->mmi.active_fast_alg |= alg->alg_id;

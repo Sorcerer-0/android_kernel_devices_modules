@@ -90,6 +90,7 @@ struct mtk_pe20 {
 	struct mutex cable_out_lock;
 	struct mutex data_lock;
 	bool is_cable_out_occur; /* Plug out happened while detect PE+20 */
+	bool hvdcp; /* HVDCP 2.0: voltage set through D+/D-, not current pulses */
 	struct power_supply *bat_psy;
 
 	int ta_vchr_org;
@@ -175,6 +176,10 @@ extern int pe2_hal_get_mivr_state(struct chg_alg_device *alg,
 	enum chg_idx chgidx, bool *in_loop);
 extern int pe2_hal_send_ta20_current_pattern(struct chg_alg_device *alg,
 					  u32 uV);
+extern int pe2_hal_get_input_current(struct chg_alg_device *alg,
+	enum chg_idx chgidx, u32 *ua);
+extern int pe2_hal_set_hvdcp_voltage(struct chg_alg_device *alg, u32 uV);
+extern int pe2_hal_release_hvdcp(struct chg_alg_device *alg);
 extern int pe2_hal_enable_vbus_ovp(struct chg_alg_device *alg, bool enable);
 extern int pe2_hal_set_cv(struct chg_alg_device *alg,
 	enum chg_idx chgidx, u32 uv);

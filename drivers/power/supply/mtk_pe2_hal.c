@@ -291,6 +291,67 @@ int pe2_hal_is_charger_enable(struct chg_alg_device *alg,
 	return 0;
 }
 
+int pe2_hal_get_input_current(struct chg_alg_device *alg, enum chg_idx chgidx,
+			      u32 *ua)
+{
+	struct pe20_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
+
+	if (chgidx != CHG1)
+		return -EOPNOTSUPP;
+	return charger_dev_get_input_current(hal->chg1_dev, ua);
+}
+
+static int pe2_hal_set_dpdm(struct pe20_hal *hal, enum dpdm_ctrl_status dp,
+			    enum dpdm_ctrl_status dm)
+{
+	int ret = charger_dev_set_dp(hal->chg1_dev, dp);
+
+	return ret < 0 ? ret : charger_dev_set_dm(hal->chg1_dev, dm);
+}
+
+/*
+ * HVDCP 2.0 handshake with the timing of the X6837 5.10 tran_usb_ctrl:
+ * hold D+ at 0.6 V for 1.5 s so that the adapter leaves the DCP short, then
+ * select 9 V (D+ 3.3 V, D- 0.6 V) or 5 V (D+ 0.6 V, D- released).
+ */
+int pe2_hal_set_hvdcp_voltage(struct chg_alg_device *alg, u32 uV)
+{
+	struct pe20_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
+	struct mtk_pe20 *pe2 = dev_get_drvdata(&alg->dev);
+	int ret, i;
+
+	if (uV == 5000000) {
+		ret = pe2_hal_set_dpdm(hal, DPDM_0P6V, DPDM_HIZ);
+		goto out;
+	}
+	if (uV != 9000000)
+		return -EINVAL;
+
+	ret = pe2_hal_set_dpdm(hal, DPDM_0V, DPDM_0V);
+	if (ret < 0)
+		return ret;
+	msleep(100);
+	ret = charger_dev_set_dp(hal->chg1_dev, DPDM_0P6V);
+	if (ret < 0)
+		return ret;
+	for (i = 0; i < 15; i++) {
+		if (pe2->is_cable_out_occur)
+			return -ENOTCONN;
+		msleep(100);
+	}
+	ret = pe2_hal_set_dpdm(hal, DPDM_3P3V, DPDM_0P6V);
+out:
+	if (ret >= 0)
+		msleep(250);
+	return ret < 0 ? ret : 0;
+}
+
+int pe2_hal_release_hvdcp(struct chg_alg_device *alg)
+{
+	return pe2_hal_set_dpdm(chg_alg_dev_get_drv_hal_data(alg),
+				DPDM_HIZ, DPDM_HIZ);
+}
+
 int pe2_hal_reset_ta(struct chg_alg_device *alg, enum chg_idx chgidx)
 {
 	struct pe20_hal *hal;

@@ -107,6 +107,8 @@ static int pe2_plugout_reset(struct chg_alg_device *alg)
 
 		pe2->idx = -1;
 		pe2->vbus = 5000000; /* mV */
+		if (pe2->hvdcp)
+			pe2_hal_release_hvdcp(alg);
 
 		pe2_hal_vbat_mon_en(alg, CHG1, false);
 		pe2->old_cv = 0;
@@ -170,7 +172,10 @@ int pe2_reset_ta_vchr(struct chg_alg_device *alg)
 			}
 		}
 
-		pe2_hal_reset_ta(alg, CHG1);
+		if (pe2->hvdcp)
+			ret = pe2_hal_set_hvdcp_voltage(alg, 5000000);
+		else
+			ret = pe2_hal_reset_ta(alg, CHG1);
 		if (ret < 0)
 			pe2_err("%s:reset TA fail, ret:%d\n",
 				__func__, ret);
@@ -343,7 +348,18 @@ static int _pe20_set_ta_vchr(struct chg_alg_device *alg, u32 chr_volt)
 			}
 		}
 	}
-	ret = pe2_hal_send_ta20_current_pattern(alg, chr_volt);
+	if (pe2->hvdcp) {
+		u32 aicr = 0;
+
+		/* Stock limits the input current while the voltage changes. */
+		pe2_hal_get_input_current(alg, CHG1, &aicr);
+		pe2_hal_set_input_current(alg, CHG1, 1000000);
+		ret = pe2_hal_set_hvdcp_voltage(alg, chr_volt);
+		if (aicr)
+			pe2_hal_set_input_current(alg, CHG1, aicr);
+	} else {
+		ret = pe2_hal_send_ta20_current_pattern(alg, chr_volt);
+	}
 	if (ret < 0) {
 		pe2_err("%s: pattern failed, ret = %d\n", __func__, ret);
 		ret_value = -EHAL;
@@ -378,7 +394,7 @@ static int pe20_set_ta_vchr(struct chg_alg_device *alg, u32 chr_volt)
 		 pe2_err("ret:%d delta:%d %d %d\n",
 		 ret, vchr_delta,
 		 vchr_after, chr_volt);
-		if (vchr_delta < 500000 && ret == 0) {
+		if (vchr_delta < (pe2->hvdcp ? 1000000 : 500000) && ret == 0) {
 			pe2_dbg("%s: OK, vchr = (%d, %d), vchr_target = %dmV\n",
 				__func__, vchr_before / 1000, vchr_after / 1000,
 				chr_volt / 1000);
@@ -470,6 +486,9 @@ static int pe2_leave(struct chg_alg_device *alg)
 			__func__, ret);
 	}
 
+	if (pe2->hvdcp)
+		pe2_hal_release_hvdcp(alg);
+
 	pe2_hal_set_mivr(alg, CHG1, pe2->min_charger_voltage);
 	if (ret != 0) {
 		pe2_err("%s:set mivr fail,ret:%d\n",
@@ -518,14 +537,19 @@ static int __pe2_check_charger(struct chg_alg_device *alg)
 	if (pe2->is_cable_out_occur)
 		goto out;
 
-	pe2_check_cable_impedance(alg);
+	if (pe2->hvdcp) {
+		pe2->ta_vchr_org = pe2_hal_get_vbus(alg);
+		pe2_hal_enable_vbus_ovp(alg, false);
+	} else {
+		pe2_check_cable_impedance(alg);
 
-	if (pe2->is_cable_out_occur)
-		goto out;
+		if (pe2->is_cable_out_occur)
+			goto out;
 
-	ret = pe20_detect_ta(alg);
-	if (ret < 0)
-		goto out;
+		ret = pe20_detect_ta(alg);
+		if (ret < 0)
+			goto out;
+	}
 
 	pe2_dbg("%s: OK, state = %d\n",
 		__func__, pe2->state);
@@ -901,9 +925,10 @@ static int __pe2_run(struct chg_alg_device *alg)
 	int pre_vbus = 0, pre_idx = 0;
 	int tune = 0, pes = 0; /* For log, to know the state of PE+20 */
 	int ret = 0, ret_value = 0;
-	int vchr, uisoc, size, i;
+	int vchr, uisoc, size, i, mivr_gap;
 
 	pe2 = dev_get_drvdata(&alg->dev);
+	mivr_gap = pe2->hvdcp ? 800000 : 500000;
 
 	if (pe2->is_cable_out_occur) {
 		ret_value = ALG_TA_NOT_SUPPORT;
@@ -968,13 +993,13 @@ static int __pe2_run(struct chg_alg_device *alg)
 		if (tune != 0) {
 			ret = pe20_set_ta_vchr(alg, pe2->vbus);
 			if (ret == 0)
-				pe2_hal_set_mivr(alg, CHG1, pe2->vbus - 500000);
+				pe2_hal_set_mivr(alg, CHG1, pe2->vbus - mivr_gap);
 			else {
 				pe2_leave(alg);
 				ret_value = ALG_TA_NOT_SUPPORT;
 			}
 		} else
-			pe2_hal_set_mivr(alg, CHG1, pe2->vbus - 500000);
+			pe2_hal_set_mivr(alg, CHG1, pe2->vbus - mivr_gap);
 		break;
 	}
 	pes = 2;
@@ -1106,7 +1131,10 @@ static int _pe2_stop_algo(struct chg_alg_device *alg)
 	if (pe2->state == PE2_RUN ||
 		pe2->state == PE2_TUNING ||
 		pe2->state == PE2_POSTCC) {
-		pe2_reset_ta_vchr(alg);
+		if (pe2->hvdcp)
+			pe2_leave(alg);
+		else
+			pe2_reset_ta_vchr(alg);
 		pe2->state = PE2_HW_READY;
 		if (alg->config == DUAL_CHARGERS_IN_SERIES) {
 			pe2_hal_enable_charger(alg, CHG2, false);
@@ -1231,7 +1259,8 @@ static void mtk_pe2_parse_dt(struct mtk_pe20 *pe2,
 	u32 val;
 
 	/* PE 2.0 */
-	if (of_property_read_u32(np, "pe20_ichg_level_threshold", &val) >= 0)
+	if (of_property_read_u32(np, pe2->hvdcp ? "hvdcp20_ichg_level_threshold" :
+				 "pe20_ichg_level_threshold", &val) >= 0)
 		pe2->pe20_ichg_level_threshold = val;
 	else if (of_property_read_u32(np, "pe20-ichg-level-threshold", &val) >= 0)
 		pe2->pe20_ichg_level_threshold = val;
@@ -1271,7 +1300,9 @@ static void mtk_pe2_parse_dt(struct mtk_pe20 *pe2,
 		pe2->min_charger_voltage = PE20_V_CHARGER_MIN;
 	}
 
-	if (of_property_read_u32(np, "charger_voltage", &val) >= 0)
+	if (pe2->hvdcp)
+		pe2->charger_voltage = 9000000;
+	else if (of_property_read_u32(np, "charger_voltage", &val) >= 0)
 		pe2->charger_voltage = val;
 	else {
 		pr_notice("use default PE20_V_CHARGER_DEFAULT:%d\n", PE20_V_CHARGER_DEFAULT);
@@ -1473,9 +1504,13 @@ static int mtk_pe2_probe(struct platform_device *pdev)
 		return -ENOMEM;
 	platform_set_drvdata(pdev, pe2);
 	pe2->pdev = pdev;
+	pe2->hvdcp = of_device_is_compatible(pdev->dev.of_node,
+					     "mediatek,charger,hvdcp20");
 
 	pe2->suspend_lock =
-		wakeup_source_register(NULL, "PE+20 suspend wakelock");
+		wakeup_source_register(NULL, pe2->hvdcp ?
+				       "hvdcp20 suspend wakelock" :
+				       "PE+20 suspend wakelock");
 
 	mutex_init(&pe2->access_lock);
 	mutex_init(&pe2->cable_out_lock);
@@ -1525,7 +1560,15 @@ static int mtk_pe2_probe(struct platform_device *pdev)
 	pe2->profile[8].vchr = 9500000;
 	pe2->profile[9].vchr = 9500000;
 
-	pe2->alg = chg_alg_device_register("pe2", &pdev->dev,
+	if (pe2->hvdcp) {
+		int i;
+
+		for (i = 0; i < ARRAY_SIZE(pe2->profile); i++)
+			pe2->profile[i].vchr = 9000000;
+	}
+
+	pe2->alg = chg_alg_device_register(pe2->hvdcp ? "hvdcp20" : "pe2",
+					&pdev->dev,
 					pe2, &pe2_alg_ops, NULL);
 
 	return 0;
@@ -1543,6 +1586,7 @@ static void mtk_pe2_shutdown(struct platform_device *dev)
 
 static const struct of_device_id mtk_pe2_of_match[] = {
 	{.compatible = "mediatek,charger,pe2",},
+	{.compatible = "mediatek,charger,hvdcp20",},
 	{},
 };
 

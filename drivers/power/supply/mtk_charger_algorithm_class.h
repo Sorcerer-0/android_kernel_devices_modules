@@ -24,6 +24,7 @@
 #define PE5_ID   (1 << 4)
 #define HVBP_ID  (1 << 5)
 #define PE5P_ID  (1 << 6)
+#define HVDCP20_ID (1 << 7)
 
 #define PEHV_ID (1 << 14)
 
