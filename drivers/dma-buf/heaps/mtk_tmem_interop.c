@@ -11,6 +11,8 @@
 
 #include "mtk_tmem_interop.h"
 
+unsigned long pkvm_el2_mod_call(int id, ...);
+
 #define DEBUG_BITMAP 0
 
 static bool is_pre_alloc_total_num(struct secure_heap_page *sec_heap)

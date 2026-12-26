@@ -117,7 +117,7 @@ struct qos_ipi_data {
 	} u;
 };
 
-#if IS_ENABLED(CONFIG_MTK_TINYSYS_SSPM_V3)
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SSPM_V3) || defined(MTK_SCMI)
 extern int qos_ipi_to_sspm_scmi_command(unsigned int cmd, unsigned int p1, unsigned int p2,
 		unsigned int p3, unsigned int p4);
 #else

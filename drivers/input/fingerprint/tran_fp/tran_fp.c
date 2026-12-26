@@ -1082,7 +1082,7 @@ static int tran_fp_parse_dts(struct tran_fp_data *fp)
 	if (!gpio_is_valid(fp->reset_gpio))
 		fp->reset_gpio = of_get_named_gpio(np, "reset-gpio", 0);
 	if (gpio_is_valid(fp->reset_gpio)) {
-		ret = devm_gpio_request(dev, fp->reset_gpio, "tran_fp_reset");
+		ret = devm_gpio_request_one(dev, fp->reset_gpio, GPIOF_OUT_INIT_LOW, "tran_fp_reset");
 		if (ret) {
 			pr_warn("request reset gpio %d failed: %d\n",
 				fp->reset_gpio, ret);
@@ -1094,7 +1094,7 @@ static int tran_fp_parse_dts(struct tran_fp_data *fp)
 	if (!gpio_is_valid(fp->irq_gpio))
 		fp->irq_gpio = of_get_named_gpio(np, "irq-gpio", 0);
 	if (gpio_is_valid(fp->irq_gpio)) {
-		ret = devm_gpio_request(dev, fp->irq_gpio, "tran_fp_irq");
+		ret = devm_gpio_request_one(dev, fp->irq_gpio, GPIOF_IN, "tran_fp_irq");
 		if (ret) {
 			pr_warn("request irq gpio %d failed: %d\n",
 				fp->irq_gpio, ret);
@@ -1108,7 +1108,7 @@ static int tran_fp_parse_dts(struct tran_fp_data *fp)
 	if (!gpio_is_valid(fp->pwr_gpio))
 		fp->pwr_gpio = of_get_named_gpio(np, "tran,gpio_pwr", 0);
 	if (gpio_is_valid(fp->pwr_gpio)) {
-		ret = devm_gpio_request(dev, fp->pwr_gpio, "tran_fp_pwr");
+		ret = devm_gpio_request_one(dev, fp->pwr_gpio, GPIOF_OUT_INIT_LOW, "tran_fp_pwr");
 		if (ret) {
 			pr_warn("request pwr gpio %d failed: %d\n",
 				fp->pwr_gpio, ret);
