@@ -1448,3 +1448,5 @@ mainaf-y := \
 	drivers/misc/mediatek/lens/vcm/proprietary/main/common/gt9772af/GT9772AF.o
 
 ccflags-y += $(MAINAF_CFLAGS)
+obj-m += nfc_i2c.o
+nfc_i2c-y := drivers/misc/mediatek/nfc/nfc_i2c.o
