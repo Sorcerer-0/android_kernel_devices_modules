@@ -1343,6 +1343,10 @@ struct mtk_battery {
 
 	/*daemon version control*/
 	struct VersionControl fg_version;
+	/* vendor fuelgauged built against the 118-command interface */
+	bool legacy_daemon;
+	void *legacy_cust_data;
+	void *legacy_cust_table;
 	int fg_mode;
 
 	/* hwocv swocv */
