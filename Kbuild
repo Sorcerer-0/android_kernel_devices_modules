@@ -1448,5 +1448,99 @@ mainaf-y := \
 	drivers/misc/mediatek/lens/vcm/proprietary/main/common/gt9772af/GT9772AF.o
 
 ccflags-y += $(MAINAF_CFLAGS)
+
+MT6789_CAM := drivers/misc/mediatek
+MT6789_SCHED := drivers/misc/mediatek/sched
+obj-m += cpufreq_sugov_ext.o
+cpufreq_sugov_ext-y := $(addprefix $(MT6789_SCHED)/,sugov/cpufreq_sugov_main.o \
+	mtk_energy_model/v1/static_power.o sugov/nonlinear_opp_cap.o sugov/dsu_interface.o \
+	sugov/sched_version_ctrl.o util/cpu_util.o common.o)
+MT6789_SCHED_CFLAGS := -I$(srctree)/kernel -iquote$(DM)/$(MT6789_SCHED) -I$(DM)/$(MT6789_SCHED) \
+	-I$(DM)/drivers/thermal/mediatek -I$(DM)/drivers/misc/mediatek/include/upower \
+	-I$(DM)/drivers/misc/mediatek/power_throttling -DCONFIG_MTK_CPUFREQ_SUGOV_EXT_MODULE=1 \
+	-DCONFIG_MAX_NR_CPUS=8 -DCONFIG_NONLINEAR_FREQ_CTL=1 -DCONFIG_MTK_OPP_CAP_INFO=1
+$(foreach obj,$(cpufreq_sugov_ext-y),$(eval CFLAGS_$(obj) += $(MT6789_SCHED_CFLAGS)))
+
+MT6789_CAM_CFLAGS := $(addprefix -I$(DM)/$(MT6789_CAM)/,cam_timesync camera_mem mmp mme smi mdp cmdq/mailbox cmdq/v3 cameraisp/src/common cameraisp/src/isp_6s cameraisp/src/isp_6s/inc cam_cal/inc cam_cal/src/custom cam_cal/src/common/v2) \
+                     -I$(DM)/include/dt-bindings/memory -I$(DM)/drivers/iommu -I$(DM)/drivers/clk/mediatek
+
+obj-m += sound/soc/codecs/aw87xxx/
 obj-m += nfc_i2c.o
 nfc_i2c-y := drivers/misc/mediatek/nfc/nfc_i2c.o
+obj-m += ocp81375.o
+ocp81375-y := $(MT6789_CAM)/flashlight/flashlights-ocp81375.o
+obj-m += archcounter_timesync.o
+archcounter_timesync-y := $(MT6789_CAM)/cam_timesync/archcounter_timesync.o
+obj-m += camera_mem.o
+camera_mem-y := $(MT6789_CAM)/camera_mem/camera_mem.o
+obj-m += camera_isp.o
+camera_isp-y := $(MT6789_CAM)/cameraisp/src/isp_6s/camera_isp.o
+obj-m += cam_qos.o
+cam_qos-y := $(MT6789_CAM)/cameraisp/src/isp_6s/cam_qos.o
+obj-m += camera_dip_isp6s.o
+camera_dip_isp6s-y := $(MT6789_CAM)/cameraisp/dip/isp_6s/camera_dip.o
+obj-m += camera_fdvt_isp51.o
+camera_fdvt_isp51-y := $(MT6789_CAM)/cameraisp/fdvt/5.1/camera_fdvt.o
+obj-m += camera_rsc_isp60.o
+camera_rsc_isp60-y := $(MT6789_CAM)/cameraisp/rsc/engine_request.o \
+	$(MT6789_CAM)/cameraisp/rsc/isp_6s/camera_rsc.o
+obj-m += camera_eeprom.o
+camera_eeprom-y := $(MT6789_CAM)/cam_cal/src/common/v2/eeprom_driver.o \
+	$(MT6789_CAM)/cam_cal/src/common/v2/eeprom_i2c_common_driver.o \
+	$(MT6789_CAM)/cam_cal/src/common/v2/eeprom_utils.o \
+	$(MT6789_CAM)/cam_cal/src/custom/eeprom_i2c_custom_driver.o \
+	$(MT6789_CAM)/cam_cal/src/custom/cam_cal_list.o
+
+MT6789_CAM_OBJS := $(archcounter_timesync-y) \
+	$(camera_mem-y) \
+	$(camera_isp-y) \
+	$(cam_qos-y) \
+	$(camera_dip_isp6s-y) \
+	$(camera_fdvt_isp51-y) \
+	$(camera_rsc_isp60-y) \
+	$(camera_eeprom-y)
+$(foreach obj,$(MT6789_CAM_OBJS),$(eval CFLAGS_$(obj) += $(MT6789_CAM_CFLAGS)))
+
+obj-m += main2af.o
+main2af-y := drivers/misc/mediatek/lens/vcm/proprietary/main2/common/aw8601csraf/AW8601CSRAF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/main2_lens.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/ak7371af/AK7371AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/ak7374af/AK7374AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/bu64748af/bu64748_function.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/bu64748af/bu64748af.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898212xdaf_f/LC89821x_STMV.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898212xdaf_f/LC898212XDAF_F.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898217af/LC898217AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898217afa/LC898217AFA.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898217afb/LC898217AFB.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898217afc/LC898217AFC.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/dw9718taf/DW9718TAF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main2/common/gt9772af/GT9772AF.o
+$(foreach obj,$(main2af-y),$(eval CFLAGS_REMOVE_$(obj) += $(MAINAF_CFLAGS)))
+$(foreach obj,$(main2af-y),$(eval CFLAGS_$(obj) += -I$(DM)/drivers/misc/mediatek/lens/vcm/proprietary/main2/inc -I$(DM)/drivers/misc/mediatek/lens/vcm/proprietary/main2/common/lc898212xdaf_f/inc -DCONFIG_MTK_LENS=1))
+
+obj-m += main3af.o
+main3af-y := drivers/misc/mediatek/lens/vcm/proprietary/main3/main3_lens.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main3/common/bu24253af/BU24253AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/main3/common/gt9772af/GT9772AF.o
+$(foreach obj,$(main3af-y),$(eval CFLAGS_REMOVE_$(obj) += $(MAINAF_CFLAGS)))
+$(foreach obj,$(main3af-y),$(eval CFLAGS_$(obj) += -I$(DM)/drivers/misc/mediatek/lens/vcm/proprietary/main3/inc -DCONFIG_MTK_LENS=1))
+
+obj-m += subaf.o
+subaf-y := drivers/misc/mediatek/lens/vcm/proprietary/sub/sub_lens.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/bu6424af/BU6424AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/bu6429af/BU6429AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/dw9714af/DW9714AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/dw9814af/DW9814AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/dw9718af/DW9718AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/lc898214af/LC898214AF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/wv511aaf/WV511AAF.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub/common/ak7371af/AK7371AF.o
+$(foreach obj,$(subaf-y),$(eval CFLAGS_REMOVE_$(obj) += $(MAINAF_CFLAGS)))
+$(foreach obj,$(subaf-y),$(eval CFLAGS_$(obj) += -I$(DM)/drivers/misc/mediatek/lens/vcm/proprietary/sub/inc -DCONFIG_MTK_LENS=1))
+
+obj-m += sub2af.o
+sub2af-y := drivers/misc/mediatek/lens/vcm/proprietary/sub2/sub2_lens.o \
+	drivers/misc/mediatek/lens/vcm/proprietary/sub2/common/ak7371af/AK7371AF.o
+$(foreach obj,$(sub2af-y),$(eval CFLAGS_REMOVE_$(obj) += $(MAINAF_CFLAGS)))
+$(foreach obj,$(sub2af-y),$(eval CFLAGS_$(obj) += -I$(DM)/drivers/misc/mediatek/lens/vcm/proprietary/sub2/inc -DCONFIG_MTK_LENS=1))
