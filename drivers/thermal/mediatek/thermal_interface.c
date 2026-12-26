@@ -2912,7 +2912,7 @@ static void initialize_tzinfos(void)
 	for (int i = 0; i < TZINFO_NUM; ++i) {
 		tzInfos[i].tz = thermal_zone_get_zone_by_name(tzInfos[i].name);
 		if (IS_ERR_OR_NULL(tzInfos[i].tz))
-			pr_info("Failed to get thermal zone for %s\n", tzInfos[i].name);
+			pr_debug("Failed to get thermal zone for %s\n", tzInfos[i].name);
 	}
 }
 
@@ -2980,8 +2980,10 @@ static void __used dump_thermal_log(void)
 	if (ret != 3)
 		pr_info("Error: apu sccanf error, ret=%d\n", ret);
 
-	get_dram_data_rate(read_buf, sizeof(read_buf));
-	ret = kstrtoint(read_buf, 10, &dram_data_rate);
+	if (get_dram_data_rate(read_buf, sizeof(read_buf)) > 0)
+		ret = kstrtoint(read_buf, 10, &dram_data_rate);
+	else
+		ret = 0;
 	if (ret != 0)
 		pr_info("Error: ddr sccanf error, ret=%d\n", ret);
 

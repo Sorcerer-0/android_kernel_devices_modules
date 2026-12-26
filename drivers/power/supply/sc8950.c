@@ -439,7 +439,7 @@ static int __sc8950_dump_registers(struct sc8950_chip *info)
 		ret = sc8950_read_byte(info, reg, &val);
 		if (ret < 0)
 			return ret;
-		dev_info(info->dev, "%s reg[0x%02x] = 0x%02x\n", __func__, reg, val);
+		dev_dbg(info->dev, "%s reg[0x%02x] = 0x%02x\n", __func__, reg, val);
 	}
 
 	ret = sc8950_read_byte(info, SC8950_REG_HIDDEN, &hidden);
@@ -447,7 +447,7 @@ static int __sc8950_dump_registers(struct sc8950_chip *info)
 		sc8950_key_toggle(info);
 	sc8950_read_byte(info, SC8950_REG_HIDDEN, &hidden);
 	sc8950_key_toggle(info);
-	dev_info(info->dev, "%s reg[0x%02x] = 0x%02x\n",
+	dev_dbg(info->dev, "%s reg[0x%02x] = 0x%02x\n",
 		 __func__, SC8950_REG_HIDDEN, hidden);
 	return 0;
 }
@@ -464,7 +464,7 @@ static int sc8950_is_charging_done(struct charger_device *chg_dev, bool *done)
 		return ret;
 	}
 	*done = (val == 3);
-	dev_info(info->dev, "%s done:%d\n", __func__, *done);
+	dev_dbg(info->dev, "%s done:%d\n", __func__, *done);
 	return ret;
 }
 
@@ -566,7 +566,7 @@ static void sc8950_work_handler(struct work_struct *work)
 	struct sc8950_chip *info = container_of(work, struct sc8950_chip, irq_work);
 
 	disable_irq(info->irq);
-	dev_info(info->dev, "%s\n", __func__);
+	dev_dbg(info->dev, "%s\n", __func__);
 	sc8950_vg_irq_handler(info);
 	sc8950_eoc_irq_handler(info);
 	sc8950_fault_irq_handler(info);
@@ -577,7 +577,7 @@ static irqreturn_t sc8950_irq_handler(int irq, void *data)
 {
 	struct sc8950_chip *info = data;
 
-	dev_info(info->dev, "%s\n", __func__);
+	dev_dbg(info->dev, "%s\n", __func__);
 	queue_work(info->irq_wq, &info->irq_work);
 	return IRQ_HANDLED;
 }
@@ -824,7 +824,7 @@ static int sc8950_get_cv(struct charger_device *chg_dev, u32 *uV)
 		return ret;
 	}
 	*uV = val * 16000 + 3840000;
-	dev_info(info->dev, "%s uV:%d\n", __func__, *uV);
+	dev_dbg(info->dev, "%s uV:%d\n", __func__, *uV);
 	return ret;
 }
 
@@ -855,7 +855,7 @@ static int sc8950_get_aicr(struct charger_device *chg_dev, u32 *uA)
 		return ret;
 	}
 	*uA = val * 50000 + 100000;
-	dev_info(info->dev, "%s uA:%d\n", __func__, *uA);
+	dev_dbg(info->dev, "%s uA:%d\n", __func__, *uA);
 	return ret;
 }
 
@@ -889,7 +889,7 @@ static int sc8950_get_ichg(struct charger_device *chg_dev, u32 *uA)
 		return ret;
 	}
 	*uA = val * 60000;
-	dev_info(info->dev, "%s uA:%d\n", __func__, *uA);
+	dev_dbg(info->dev, "%s uA:%d\n", __func__, *uA);
 	return ret;
 }
 
@@ -898,7 +898,7 @@ static int sc8950_get_min_ichg(struct charger_device *chg_dev, u32 *uA)
 	struct sc8950_chip *info = charger_dev_get_drvdata(chg_dev);
 
 	*uA = 0;
-	dev_info(info->dev, "%s %d uA\n", __func__, *uA);
+	dev_dbg(info->dev, "%s %d uA\n", __func__, *uA);
 	return 0;
 }
 
@@ -942,7 +942,7 @@ static int sc8950_is_charging_enabled(struct charger_device *chg_dev, bool *en)
 		return ret;
 	}
 	*en = val != 0;
-	dev_info(info->dev, "%s en:%d\n", __func__, *en);
+	dev_dbg(info->dev, "%s en:%d\n", __func__, *en);
 	return ret;
 }
 
@@ -1536,7 +1536,7 @@ static int sc8950_charger_get_property(struct power_supply *psy,
 		return 0;
 	case POWER_SUPPLY_PROP_ONLINE:
 		val->intval = atomic_read(&info->online);
-		dev_err(info->dev, "%s: online = %d\n", __func__, val->intval);
+		dev_dbg(info->dev, "%s: online = %d\n", __func__, val->intval);
 		return 0;
 	case POWER_SUPPLY_PROP_VOLTAGE_MAX:
 		if (info->psy_desc.type == POWER_SUPPLY_TYPE_USB)
@@ -1556,11 +1556,11 @@ static int sc8950_charger_get_property(struct power_supply *psy,
 		return sc8950_get_ieoc(info->chg_dev, (u32 *)&val->intval);
 	case POWER_SUPPLY_PROP_TYPE:
 		val->intval = info->psy_desc.type;
-		dev_err(info->dev, "%s: psy desc type = %d\n", __func__, val->intval);
+		dev_dbg(info->dev, "%s: psy desc type = %d\n", __func__, val->intval);
 		return 0;
 	case POWER_SUPPLY_PROP_USB_TYPE:
 		val->intval = info->psy_usb_type;
-		dev_err(info->dev, "%s: psy usb type = %d\n", __func__, val->intval);
+		dev_dbg(info->dev, "%s: psy usb type = %d\n", __func__, val->intval);
 		return 0;
 	case POWER_SUPPLY_PROP_MANUFACTURER:
 		val->strval = "Southchip";

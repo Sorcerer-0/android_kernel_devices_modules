@@ -5405,7 +5405,7 @@ int mmi_charger_get_batt_status(void)
 
 	wl_psy = power_supply_get_by_name("wireless");
 	if (wl_psy == NULL || IS_ERR(wl_psy)) {
-		pr_info("%s Couldn't get wl_psy\n", __func__);
+		pr_info_once("%s Couldn't get wl_psy\n", __func__);
 		wls_online.intval = 0;
 	} else {
 		ret = power_supply_get_property(wl_psy,

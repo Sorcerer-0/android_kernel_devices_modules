@@ -347,7 +347,7 @@ int get_ibus(struct mtk_charger *info)
 	if (info == NULL)
 		return -EINVAL;
 	ret = charger_dev_get_ibus(info->chg1_dev, &ibus);
-	if (ret < 0)
+	if (ret < 0 && ret != -EOPNOTSUPP)
 		chr_err("%s: get ibus failed: %d\n", __func__, ret);
 
 	return ibus / 1000;
@@ -593,7 +593,7 @@ int get_charger_zcv(struct mtk_charger *info,
 		return 0;
 
 	ret = charger_dev_get_zcv(chg, &zcv);
-	if (ret < 0)
+	if (ret < 0 && ret != -EOPNOTSUPP)
 		chr_err("%s: get charger zcv failed: %d\n", __func__, ret);
 	else
 		ret = zcv;

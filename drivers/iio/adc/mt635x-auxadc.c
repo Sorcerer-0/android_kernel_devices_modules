@@ -1114,9 +1114,9 @@ static int mt6358_batadc_cali(struct mt635x_auxadc_device *adc_dev,
 		vbat_out = wk_bgr_cali(T_curr, vbat_out);
 
 	if (abs(vbat_out - vbat_out_old) > 1000) {
-		pr_notice("vbat_out_old=%d, vthr=%d, T_curr=%d, vbat_out=%d\n",
+		pr_notice_ratelimited("vbat_out_old=%d, vthr=%d, T_curr=%d, vbat_out=%d\n",
 			vbat_out_old, vthr, T_curr, vbat_out);
-		pr_notice("%d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+		pr_notice_ratelimited("%d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
 			g_DEGC, g_O_VTS, g_O_SLOPE_SIGN, g_O_SLOPE,
 			g_SIGN_AUX, g_SIGN_BGRL, g_SIGN_BGRH,
 			g_AUXCALI_EN, g_BGRCALI_EN,
