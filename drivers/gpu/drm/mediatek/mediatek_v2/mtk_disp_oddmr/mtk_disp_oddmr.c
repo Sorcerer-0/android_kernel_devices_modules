@@ -32,6 +32,9 @@
 #include "../mtk_drm_fb.h"
 #include "../mtk_disp_dbi_count.h"
 #include "mtk_disp_oddmr.h"
+
+int mtk_oddmr_io_cmd(struct mtk_ddp_comp *comp, struct cmdq_pkt *handle,
+		     enum mtk_ddp_io_cmd cmd, void *params);
 #include "mtk_disp_oddmr_tuning.h"
 
 #include "scp.h"

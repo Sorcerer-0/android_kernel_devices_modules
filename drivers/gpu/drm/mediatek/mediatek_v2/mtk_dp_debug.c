@@ -12,6 +12,8 @@
 #endif
 #if IS_ENABLED(CONFIG_PROC_FS)
 #include <linux/proc_fs.h>
+
+void mtk_dp_dvo_ChecksumTrigger(void);
 #endif
 
 static bool g_dptx_log;

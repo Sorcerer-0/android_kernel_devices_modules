@@ -393,6 +393,8 @@ static void mtk_drm_crtc_destroy(struct drm_crtc *crtc)
 {
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 
+	wakeup_source_unregister(mtk_crtc->wk_lock);
+	vfree(mtk_crtc->wk_lock_name);
 	mtk_disp_mutex_put(mtk_crtc->mutex[0]);
 
 	vfree(mtk_crtc->linetime);
@@ -24509,8 +24511,9 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
 			 drm_crtc_index(&mtk_crtc->base));
 
 		mtk_crtc->wk_lock =
-			wakeup_source_create(mtk_crtc->wk_lock_name);
-		wakeup_source_add(mtk_crtc->wk_lock);
+			wakeup_source_register(drm_dev->dev, mtk_crtc->wk_lock_name);
+		if (!mtk_crtc->wk_lock)
+			return -ENOMEM;
 	}
 
 	/* set bpc by panel info */

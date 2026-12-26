@@ -14,6 +14,8 @@
 
 #include "mtk-mml-core.h"
 
+void mml_pq_util_aee(const char *fmt, ...);
+
 #if IS_ENABLED(CONFIG_MTK_AEE_FEATURE)
 #include <mt-plat/aee.h>
 #endif

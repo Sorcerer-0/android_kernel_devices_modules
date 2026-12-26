@@ -22,6 +22,7 @@
 #include <drm/drm_framebuffer.h>
 #include "mtk_dump.h"
 #include "mtk_debug.h"
+#include "mtk_drm_trace.h"
 #include "mtk_drm_crtc.h"
 #include "mtk_drm_mmp.h"
 #include "mtk_drm_drv.h"

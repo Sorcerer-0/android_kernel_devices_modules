@@ -22,6 +22,10 @@
 #include "mtk_drm_crtc.h"
 #include "mtk_drm_mmp.h"
 #include "mtk_disp_pq_helper.h"
+
+int disp_pq_proxy_virtual_set_hw_relay(struct drm_crtc *crtc, void *data, int size);
+int disp_pq_proxy_virtual_get_pq_caps(struct drm_crtc *crtc, unsigned int cmd,
+				      void *data, unsigned int size);
 #include "mtk_log.h"
 #include "mtk_dump.h"
 #include "mtk_drm_trace.h"

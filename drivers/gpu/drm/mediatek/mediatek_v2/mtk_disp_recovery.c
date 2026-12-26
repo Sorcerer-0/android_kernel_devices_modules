@@ -28,6 +28,8 @@
 #include "mtk_drm_ddp_comp.h"
 #include "mtk_drm_crtc.h"
 #include "mtk_drm_helper.h"
+
+int _mtk_esd_check_read(struct drm_crtc *crtc);
 #include "mtk_drm_assert.h"
 #include "mtk_drm_mmp.h"
 #include "mtk_drm_trace.h"

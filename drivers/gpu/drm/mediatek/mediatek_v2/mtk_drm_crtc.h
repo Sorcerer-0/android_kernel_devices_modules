@@ -6,6 +6,8 @@
 #ifndef MTK_DRM_CRTC_H
 #define MTK_DRM_CRTC_H
 
+bool is_tzmp2_enable(void);
+
 #include <linux/types.h>
 #include <linux/workqueue.h>
 #include <linux/wait.h>

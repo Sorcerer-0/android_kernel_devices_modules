@@ -225,7 +225,7 @@ void mtk_aod_scp_ipi_init(struct mtk_aod_scp_cb *cb)
 EXPORT_SYMBOL(mtk_aod_scp_ipi_init);
 
 static ssize_t read_disp_plat_dbg_buf(struct file *filp, struct kobject *kobj,
-	struct bin_attribute *bin_attr, char *buff, loff_t pos, size_t count)
+	const struct bin_attribute *bin_attr, char *buff, loff_t pos, size_t count)
 {
 	ssize_t bytes = 0, ret;
 
@@ -10197,13 +10197,6 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	int ret, i;
 	u32 condition_num;
 
-	if (mtk_drm_helper_get_opt(private->helper_opt,
-			MTK_DRM_OPT_USE_M4U)) {
-		if (!iommu_present(&platform_bus_type)) {
-			DDPINFO("%s, iommu not ready\n", __func__);
-			return -EPROBE_DEFER;
-		}
-	}
 
 	DDPINFO("%s+\n", __func__);
 
@@ -10356,6 +10349,11 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	}
 
 	private->dma_dev = &pdev->dev;
+	if (mtk_drm_helper_get_opt(private->helper_opt, MTK_DRM_OPT_USE_M4U) &&
+	    !device_iommu_mapped(private->dma_dev)) {
+		ret = -EPROBE_DEFER;
+		goto put_dma_dev;
+	}
 
 	/*
 	 * Configure the DMA segment size to make sure we get contiguous IOVA
@@ -11581,7 +11579,6 @@ static struct drm_driver mtk_drm_driver = {
 
 	.name = DRIVER_NAME,
 	.desc = DRIVER_DESC,
-	.date = DRIVER_DATE,
 	.major = DRIVER_MAJOR,
 	.minor = DRIVER_MINOR,
 };
