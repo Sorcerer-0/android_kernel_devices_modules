@@ -1,15 +1,16 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
- * Copyright (c) 2016 MediaTek Inc.
- * Author: Rick Chang <rick.chang@mediatek.com>
+ * The 5.10 tree carried a private videobuf2 dma-contig copy. Only its view of
+ * struct vb2_dc_buf is needed here, and it must match
+ * drivers/media/common/videobuf2/videobuf2-dma-contig.c.
  */
-
 #ifndef _MEDIA_MTK_DMA_CONTIG_H
 #define _MEDIA_MTK_DMA_CONTIG_H
 
-#include <media/videobuf2-v4l2.h>
+#include <linux/refcount.h>
 #include <linux/dma-mapping.h>
 #include <media/videobuf2-v4l2.h>
+#include <media/videobuf2-dma-contig.h>
 #include <media/videobuf2-memops.h>
 
 struct vb2_dc_buf {
@@ -25,25 +26,14 @@ struct vb2_dc_buf {
 
 	/* MMAP related */
 	struct vb2_vmarea_handler	handler;
-	atomic_t			refcount;
+	refcount_t			refcount;
 	struct sg_table			*sgt_base;
 
 	/* DMABUF related */
 	struct dma_buf_attachment	*db_attach;
+
+	struct vb2_buffer		*vb;
+	bool				non_coherent_mem;
 };
-
-static inline dma_addr_t
-mtk_dma_contig_plane_dma_addr(struct vb2_buffer *vb, unsigned int plane_no)
-{
-	dma_addr_t *addr = vb2_plane_cookie(vb, plane_no);
-
-	return *addr;
-}
-
-int mtk_dma_contig_set_max_seg_size(struct device *dev, unsigned int size);
-void mtk_dma_contig_clear_max_seg_size(struct device *dev);
-void mtk_dma_contig_set_secure_mode(struct device *dev, int secure_mode);
-
-extern const struct vb2_mem_ops mtk_dma_contig_memops;
 
 #endif

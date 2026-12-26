@@ -108,7 +108,7 @@ static void mtk_vcodec_check_alive(struct timer_list *t)
 
 	/* Only support vdec check alive now */
 	if (mtk_vcodec_vcp & (1 << MTK_INST_DECODER)) {
-		dev = from_timer(dev, t, vdec_active_checker);
+		dev = timer_container_of(dev, t, vdec_active_checker);
 		queue_work(dev->check_alive_workqueue, &dev->check_alive_work);
 
 		/*retrigger timer for next check*/
@@ -147,7 +147,7 @@ static void mtk_vcodec_alive_checker_deinit(struct mtk_vcodec_dev *dev)
 	/* Only support vdec check alive now */
 	if ((mtk_vcodec_vcp & (1 << MTK_INST_DECODER)) && dev->type == MTK_INST_DECODER) {
 		if (list_empty(&dev->ctx_list) && dev->has_timer) {
-			del_timer_sync(&dev->vdec_active_checker);
+			timer_delete_sync(&dev->vdec_active_checker);
 			dev->has_timer = false;
 			mutex_unlock(&dev->ctx_mutex);
 			flush_workqueue(dev->check_alive_workqueue);
@@ -170,7 +170,7 @@ void mtk_vcodec_alive_checker_suspend(struct mtk_vcodec_dev *dev)
 		mutex_lock(&dev->ctx_mutex);
 		if (!list_empty(&dev->ctx_list) && dev->has_timer) {
 			mtk_v4l2_debug(0, "suspend vdec alive checker...");
-			del_timer_sync(&dev->vdec_active_checker);
+			timer_delete_sync(&dev->vdec_active_checker);
 			dev->has_timer = false;
 			mutex_unlock(&dev->ctx_mutex);
 			flush_workqueue(dev->check_alive_workqueue);
@@ -530,6 +530,7 @@ void v4l_fill_mtk_fmtdesc(struct v4l2_fmtdesc *fmt)
 
 	switch (fmt->pixelformat) {
 	case V4L2_PIX_FMT_H265:
+	case V4L2_PIX_FMT_HEVC:
 	    descr = "H.265"; break;
 	case V4L2_PIX_FMT_HEIF:
 	    descr = "HEIF"; break;
@@ -663,7 +664,7 @@ int mtk_vcodec_alloc_mem(struct vcodec_mem_obj *mem, struct device *dev,
 		dma_heap_buffer_free(dbuf);
 		return PTR_ERR(*attach);
 	}
-	*sgt = dma_buf_map_attachment(*attach, DMA_BIDIRECTIONAL);
+	*sgt = dma_buf_map_attachment_unlocked(*attach, DMA_BIDIRECTIONAL);
 	if (IS_ERR_OR_NULL(*sgt)) {
 		mtk_v4l2_err("map failed, detach and return\n");
 		dma_buf_detach(dbuf, *attach);
@@ -699,7 +700,7 @@ int mtk_vcodec_free_mem(struct vcodec_mem_obj *mem, struct device *dev,
 		mem->type == MEM_TYPE_FOR_SEC_SW ||
 		mem->type == MEM_TYPE_FOR_SEC_HW ||
 		mem->type == MEM_TYPE_FOR_SEC_UBE_HW) {
-		dma_buf_unmap_attachment(attach, sgt, DMA_BIDIRECTIONAL);
+		dma_buf_unmap_attachment_unlocked(attach, sgt, DMA_BIDIRECTIONAL);
 		dma_buf_detach((struct dma_buf *)mem->va, attach);
 		dma_heap_buffer_free((struct dma_buf *)mem->va);
 	} else {

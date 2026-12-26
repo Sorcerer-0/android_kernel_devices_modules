@@ -75,6 +75,7 @@ static int mtk_venc_sec_dc_map_dmabuf(void *mem_priv)
 static void mtk_venc_sec_dc_unmap_dmabuf(void *mem_priv)
 {
 	struct vb2_dc_buf *buf = mem_priv;
+	struct iosys_map map;
 
 	if (WARN_ON(!buf->db_attach)) {
 		mtk_v4l2_err("trying to unpin a not attached buffer\n");
@@ -88,7 +89,8 @@ static void mtk_venc_sec_dc_unmap_dmabuf(void *mem_priv)
 
 	if (buf->vaddr) {
 		mtk_v4l2_err("dmabuf buffer vaddr not null\n");
-		dma_buf_vunmap(buf->db_attach->dmabuf, buf->vaddr);
+		iosys_map_set_vaddr(&map, buf->vaddr);
+		dma_buf_vunmap_unlocked(buf->db_attach->dmabuf, &map);
 		buf->vaddr = NULL;
 	}
 
@@ -187,6 +189,49 @@ static void get_vcu_vpud_log(struct mtk_vcodec_ctx *ctx, void *out)
 }
 
 
+/*
+ * The daemon only reports MediaTek's private H265 fourcc. Offer the same codec
+ * under the upstream HEVC fourcc as well, in the first free slot.
+ */
+static void add_hevc_format(void)
+{
+	unsigned int i, src = MTK_MAX_ENC_CODECS_SUPPORT;
+
+	for (i = 0; i < MTK_MAX_ENC_CODECS_SUPPORT; i++) {
+		if (mtk_venc_formats[i].fourcc == V4L2_PIX_FMT_H265 &&
+		    mtk_venc_formats[i].type == MTK_FMT_ENC) {
+			src = i;
+		} else if (mtk_venc_formats[i].fourcc == 0) {
+			if (src < MTK_MAX_ENC_CODECS_SUPPORT) {
+				mtk_venc_formats[i] = mtk_venc_formats[src];
+				mtk_venc_formats[i].fourcc = V4L2_PIX_FMT_HEVC;
+			}
+			break;
+		}
+	}
+}
+
+/*
+ * The daemon only reports MediaTek's private H265 fourcc. Offer the same codec
+ * under the upstream HEVC fourcc as well, in the first free slot.
+ */
+static void add_hevc_framesize(void)
+{
+	unsigned int i, src = MTK_MAX_ENC_CODECS_SUPPORT;
+
+	for (i = 0; i < MTK_MAX_ENC_CODECS_SUPPORT; i++) {
+		if (mtk_venc_framesizes[i].fourcc == V4L2_PIX_FMT_H265) {
+			src = i;
+		} else if (mtk_venc_framesizes[i].fourcc == 0) {
+			if (src < MTK_MAX_ENC_CODECS_SUPPORT) {
+				mtk_venc_framesizes[i] = mtk_venc_framesizes[src];
+				mtk_venc_framesizes[i].fourcc = V4L2_PIX_FMT_HEVC;
+			}
+			break;
+		}
+	}
+}
+
 static void get_supported_format(struct mtk_vcodec_ctx *ctx)
 {
 	unsigned int i;
@@ -198,6 +243,7 @@ static void get_supported_format(struct mtk_vcodec_ctx *ctx)
 			mtk_v4l2_err("Error!! Cannot get supported format");
 			return;
 		}
+		add_hevc_format();
 		for (i = 0; i < MTK_MAX_ENC_CODECS_SUPPORT; i++) {
 			if (mtk_venc_formats[i].fourcc != 0 &&
 			    mtk_venc_formats[i].type == MTK_FMT_FRAME) {
@@ -226,6 +272,7 @@ static void get_supported_framesizes(struct mtk_vcodec_ctx *ctx)
 				ctx->id);
 			return;
 		}
+		add_hevc_framesize();
 
 		for (i = 0; i < MTK_MAX_ENC_CODECS_SUPPORT; i++) {
 			if (mtk_venc_framesizes[i].fourcc != 0) {
@@ -274,14 +321,14 @@ void mtk_enc_put_buf(struct mtk_vcodec_ctx *ctx)
 		memset(&rResult, 0, sizeof(rResult));
 		get_free_buffers(ctx, &rResult);
 
-		if (rResult.bs_va != 0 && virt_addr_valid(rResult.bs_va)) {
+		if (rResult.bs_va != 0 && virt_addr_valid((void *)rResult.bs_va)) {
 			pbs = (struct mtk_vcodec_mem *)rResult.bs_va;
 			bs_info = container_of(pbs,
 				struct mtk_video_enc_buf, bs_buf);
 			dst_vb2_v4l2 = &bs_info->vb;
 		}
 
-		if (rResult.frm_va != 0 && virt_addr_valid(rResult.frm_va)) {
+		if (rResult.frm_va != 0 && virt_addr_valid((void *)rResult.frm_va)) {
 			pfrm = (struct venc_frm_buf *)rResult.frm_va;
 			frm_info = container_of(pfrm,
 				struct mtk_video_enc_buf, frm_buf);
@@ -791,12 +838,12 @@ static int vidioc_enum_fmt_vid_out_mplane(struct file *file, void *priv,
 static int vidioc_venc_querycap(struct file *file, void *priv,
 				struct v4l2_capability *cap)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mtk_vcodec_dev *dev = ctx->dev;
 
-	strlcpy(cap->driver, MTK_VCODEC_ENC_NAME, sizeof(cap->driver));
-	strlcpy(cap->bus_info, dev->platform, sizeof(cap->bus_info));
-	strlcpy(cap->card, dev->platform, sizeof(cap->card));
+	strscpy(cap->driver, MTK_VCODEC_ENC_NAME, sizeof(cap->driver));
+	strscpy(cap->bus_info, dev->platform, sizeof(cap->bus_info));
+	strscpy(cap->card, dev->platform, sizeof(cap->card));
 
 	cap->device_caps  = V4L2_CAP_VIDEO_M2M_MPLANE | V4L2_CAP_STREAMING;
 	cap->capabilities = cap->device_caps | V4L2_CAP_DEVICE_CAPS;
@@ -807,7 +854,7 @@ static int vidioc_venc_querycap(struct file *file, void *priv,
 static int vidioc_venc_s_parm(struct file *file, void *priv,
 			      struct v4l2_streamparm *a)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	if (a->type != V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE)
 		return -EINVAL;
@@ -826,7 +873,7 @@ static int vidioc_venc_s_parm(struct file *file, void *priv,
 static int vidioc_venc_g_parm(struct file *file, void *priv,
 			      struct v4l2_streamparm *a)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	if (a->type != V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE)
 		return -EINVAL;
@@ -1311,7 +1358,7 @@ void mtk_venc_queue_error_event(struct mtk_vcodec_ctx *ctx)
 static int vidioc_venc_s_fmt_cap(struct file *file, void *priv,
 				 struct v4l2_format *f)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct vb2_queue *vq;
 	struct mtk_q_data *q_data;
 	int i, ret;
@@ -1384,7 +1431,7 @@ static int vidioc_venc_s_fmt_cap(struct file *file, void *priv,
 static int vidioc_venc_s_fmt_out(struct file *file, void *priv,
 				 struct v4l2_format *f)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct vb2_queue *vq;
 	struct mtk_q_data *q_data;
 	int ret, i;
@@ -1446,7 +1493,7 @@ static int vidioc_venc_g_fmt(struct file *file, void *priv,
 			     struct v4l2_format *f)
 {
 	struct v4l2_pix_format_mplane *pix = &f->fmt.pix_mp;
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct vb2_queue *vq;
 	struct mtk_q_data *q_data;
 	int i;
@@ -1483,7 +1530,7 @@ static int vidioc_try_fmt_vid_cap_mplane(struct file *file, void *priv,
 					 struct v4l2_format *f)
 {
 	struct mtk_video_fmt *fmt;
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	fmt = mtk_venc_find_format(f, MTK_FMT_ENC);
 	if (!fmt) {
@@ -1508,7 +1555,7 @@ static int vidioc_try_fmt_vid_out_mplane(struct file *file, void *priv,
 					 struct v4l2_format *f)
 {
 	struct mtk_video_fmt *fmt;
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	fmt = mtk_venc_find_format(f, MTK_FMT_FRAME);
 	if (!fmt) {
@@ -1534,7 +1581,7 @@ static int vidioc_try_fmt_vid_out_mplane(struct file *file, void *priv,
 static int vidioc_venc_g_selection(struct file *file, void *priv,
 				   struct v4l2_selection *s)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mtk_q_data *q_data;
 
 	if (!V4L2_TYPE_IS_OUTPUT(s->type))
@@ -1559,7 +1606,7 @@ static int vidioc_venc_g_selection(struct file *file, void *priv,
 static int vidioc_venc_s_selection(struct file *file, void *priv,
 				   struct v4l2_selection *s)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct mtk_q_data *q_data;
 
 
@@ -1585,7 +1632,7 @@ static int vidioc_venc_s_selection(struct file *file, void *priv,
 static int vidioc_venc_qbuf(struct file *file, void *priv,
 			    struct v4l2_buffer *buf)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct vb2_queue *vq;
 	struct vb2_buffer *vb;
 	struct mtk_video_enc_buf *mtkbuf;
@@ -1599,9 +1646,9 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 
 	// Check if need to proceed cache operations
 	vq = v4l2_m2m_get_vq(ctx->m2m_ctx, buf->type);
-	if (buf->index >= vq->num_buffers) {
+	if (buf->index >= vb2_get_num_buffers(vq)) {
 		mtk_v4l2_err("[%d] buffer index %d out of range %d",
-			ctx->id, buf->index, vq->num_buffers);
+			ctx->id, buf->index, vb2_get_num_buffers(vq));
 		return -EINVAL;
 	}
 	if (IS_ERR_OR_NULL(buf->m.planes) || buf->length == 0) {
@@ -1669,7 +1716,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 
 		mtkbuf->frm_buf.buf_att = dma_buf_attach(mtkbuf->frm_buf.meta_dma,
 			&ctx->dev->plat_dev->dev);
-		mtkbuf->frm_buf.sgt = dma_buf_map_attachment(mtkbuf->frm_buf.buf_att,
+		mtkbuf->frm_buf.sgt = dma_buf_map_attachment_unlocked(mtkbuf->frm_buf.buf_att,
 			DMA_TO_DEVICE);
 		if (IS_ERR_OR_NULL(mtkbuf->frm_buf.sgt)) {
 			mtk_v4l2_err("dma_buf_map_attachment fail %d.\n",
@@ -1701,7 +1748,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 
 		mtkbuf->frm_buf.qpmap_dma_att = dma_buf_attach(mtkbuf->frm_buf.qpmap_dma,
 			dev);
-		mtkbuf->frm_buf.qpmap_sgt = dma_buf_map_attachment(mtkbuf->frm_buf.qpmap_dma_att,
+		mtkbuf->frm_buf.qpmap_sgt = dma_buf_map_attachment_unlocked(mtkbuf->frm_buf.qpmap_dma_att,
 			DMA_TO_DEVICE);
 		if (IS_ERR_OR_NULL(mtkbuf->frm_buf.qpmap_sgt)) {
 			mtk_v4l2_err("dma_buf_map_attachment fail %d.\n",
@@ -1722,6 +1769,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 		struct sg_table *meta_sgt;
 		struct metadata_info *meta_info;
 		void *meta_va = NULL;
+		struct iosys_map meta_map;
 		int index = 0;
 		struct meta_describe meta_desc;
 		struct device *dev = NULL;
@@ -1739,7 +1787,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 
 		meta_buf_att = dma_buf_attach(mtkbuf->frm_buf.metabuffer_dma,
 			dev);
-		meta_sgt = dma_buf_map_attachment(meta_buf_att, DMA_TO_DEVICE);
+		meta_sgt = dma_buf_map_attachment_unlocked(meta_buf_att, DMA_TO_DEVICE);
 		if (IS_ERR_OR_NULL(meta_sgt)) {
 			mtk_v4l2_err("dma_buf_map_attachment fail %d.\n", meta_sgt);
 			dma_buf_detach(mtkbuf->frm_buf.metabuffer_dma, meta_buf_att);
@@ -1751,12 +1799,13 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 		//check required size before doing va mapping
 		if (mtkbuf->frm_buf.metabuffer_dma->size < sizeof(struct metadata_info)) {
 			mtk_v4l2_err("V4L2_BUF_FLAG_HAS_META dma size check failed");
-			dma_buf_unmap_attachment(meta_buf_att, meta_sgt, DMA_TO_DEVICE);
+			dma_buf_unmap_attachment_unlocked(meta_buf_att, meta_sgt, DMA_TO_DEVICE);
 			dma_buf_detach(mtkbuf->frm_buf.metabuffer_dma, meta_buf_att);
 			dma_buf_put(mtkbuf->frm_buf.metabuffer_dma);
 			return -EINVAL;
 		}
-		meta_va = dma_buf_vmap(mtkbuf->frm_buf.metabuffer_dma);
+		meta_va = dma_buf_vmap_unlocked(mtkbuf->frm_buf.metabuffer_dma, &meta_map) ?
+			NULL : meta_map.vaddr;
 
 		mtk_v4l2_debug(2, "V4L2_BUF_FLAG_HAS_META  buf->reserved:%d dma_buf=%p, DMA=%lx",
 			buf->reserved, mtkbuf->frm_buf.metabuffer_dma,
@@ -1766,7 +1815,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 			meta_info = (struct metadata_info *)meta_va;
 		} else {
 			mtk_v4l2_err("V4L2_BUF_FLAG_HAS_META meta_va is NULL");
-			dma_buf_unmap_attachment(meta_buf_att, meta_sgt, DMA_TO_DEVICE);
+			dma_buf_unmap_attachment_unlocked(meta_buf_att, meta_sgt, DMA_TO_DEVICE);
 			dma_buf_detach(mtkbuf->frm_buf.metabuffer_dma, meta_buf_att);
 			dma_buf_put(mtkbuf->frm_buf.metabuffer_dma);
 			return -EINVAL;
@@ -1811,7 +1860,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 
 					qpmap_buf_att = dma_buf_attach(mtkbuf->frm_buf.qpmap_dma,
 						dev);
-					qpmap_meta_sgt = dma_buf_map_attachment(qpmap_buf_att,
+					qpmap_meta_sgt = dma_buf_map_attachment_unlocked(qpmap_buf_att,
 						DMA_TO_DEVICE);
 					if (IS_ERR_OR_NULL(qpmap_meta_sgt)) {
 						mtk_v4l2_err("dma_buf_map_attachment fail %d.\n",
@@ -1824,7 +1873,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 					mtkbuf->frm_buf.qpmap_dma_addr =
 						sg_dma_address(qpmap_meta_sgt->sgl);
 					mtkbuf->frm_buf.has_qpmap = 1;
-					dma_buf_unmap_attachment(qpmap_buf_att,
+					dma_buf_unmap_attachment_unlocked(qpmap_buf_att,
 						qpmap_meta_sgt, DMA_TO_DEVICE);
 					dma_buf_detach(mtkbuf->frm_buf.qpmap_dma, qpmap_buf_att);
 					mtk_v4l2_debug(2, "[%d] Have Qpmap fd, buf->index:%d. qpmap_dma:%p, fd:%u",
@@ -1843,8 +1892,8 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 				}
 			}
 		}
-		dma_buf_vunmap(mtkbuf->frm_buf.metabuffer_dma, meta_va);
-		dma_buf_unmap_attachment(meta_buf_att, meta_sgt, DMA_TO_DEVICE);
+		dma_buf_vunmap_unlocked(mtkbuf->frm_buf.metabuffer_dma, &meta_map);
+		dma_buf_unmap_attachment_unlocked(meta_buf_att, meta_sgt, DMA_TO_DEVICE);
 		dma_buf_detach(mtkbuf->frm_buf.metabuffer_dma, meta_buf_att);
 	}
 
@@ -1854,7 +1903,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 static int vidioc_venc_dqbuf(struct file *file, void *priv,
 			     struct v4l2_buffer *buf)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	if (ctx->state == MTK_STATE_ABORT) {
 		mtk_v4l2_err("[%d] Call on QBUF after unrecoverable error",
@@ -1882,7 +1931,7 @@ static int vidioc_try_encoder_cmd(struct file *file, void *priv,
 static int vidioc_encoder_cmd(struct file *file, void *priv,
 	struct v4l2_encoder_cmd *cmd)
 {
-	struct mtk_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct mtk_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct vb2_queue *src_vq, *dst_vq;
 	int ret;
 
@@ -2064,7 +2113,7 @@ static int vb2ops_venc_buf_prepare(struct vb2_buffer *vb)
 			buf_att = dma_buf_attach(vb->planes[i].dbuf,
 				&ctx->dev->plat_dev->dev);
 			buf_att->dma_map_attrs |= DMA_ATTR_SKIP_CPU_SYNC;
-			sgt = dma_buf_map_attachment(buf_att, DMA_TO_DEVICE);
+			sgt = dma_buf_map_attachment_unlocked(buf_att, DMA_TO_DEVICE);
 			if (IS_ERR_OR_NULL(sgt)) {
 				mtk_v4l2_err("dma_buf_map_attachment fail %d.\n", sgt);
 				dma_buf_detach(vb->planes[i].dbuf, buf_att);
@@ -2074,7 +2123,7 @@ static int vb2ops_venc_buf_prepare(struct vb2_buffer *vb)
 				sgt->sgl,
 				sgt->orig_nents,
 				DMA_TO_DEVICE);
-			dma_buf_unmap_attachment(buf_att, sgt, DMA_TO_DEVICE);
+			dma_buf_unmap_attachment_unlocked(buf_att, sgt, DMA_TO_DEVICE);
 
 			src_mem.dma_addr = vb2_dma_contig_plane_dma_addr(vb, i);
 			src_mem.size = (size_t)(vb->planes[i].bytesused -
@@ -2116,7 +2165,7 @@ static void vb2ops_venc_buf_finish(struct vb2_buffer *vb)
 			buf_att = dma_buf_attach(vb->planes[0].dbuf,
 				&ctx->dev->plat_dev->dev);
 			buf_att->dma_map_attrs |= DMA_ATTR_SKIP_CPU_SYNC;
-			sgt = dma_buf_map_attachment(buf_att, DMA_FROM_DEVICE);
+			sgt = dma_buf_map_attachment_unlocked(buf_att, DMA_FROM_DEVICE);
 			if (IS_ERR_OR_NULL(sgt)) {
 				mtk_v4l2_err("dma_buf_map_attachment fail %d.\n", sgt);
 				dma_buf_detach(vb->planes[0].dbuf, buf_att);
@@ -2125,7 +2174,7 @@ static void vb2ops_venc_buf_finish(struct vb2_buffer *vb)
 			mtk_dma_sync_sg_range(sgt, &ctx->dev->plat_dev->dev,
 				 ROUND_N(vb->planes[0].bytesused, 64), DMA_FROM_DEVICE);
 
-			dma_buf_unmap_attachment(buf_att, sgt, DMA_FROM_DEVICE);
+			dma_buf_unmap_attachment_unlocked(buf_att, sgt, DMA_FROM_DEVICE);
 
 			dst_mem.dma_addr = vb2_dma_contig_plane_dma_addr(vb, 0);
 			dst_mem.size = (size_t)vb->planes[0].bytesused;
@@ -2144,7 +2193,7 @@ static void vb2ops_venc_buf_finish(struct vb2_buffer *vb)
 			"dma_buf_put dma_buf=%p, DMA=%lx",
 			mtkbuf->frm_buf.meta_dma,
 			(unsigned long)mtkbuf->frm_buf.meta_addr);
-		dma_buf_unmap_attachment(mtkbuf->frm_buf.buf_att,
+		dma_buf_unmap_attachment_unlocked(mtkbuf->frm_buf.buf_att,
 			mtkbuf->frm_buf.sgt, DMA_TO_DEVICE);
 		dma_buf_detach(mtkbuf->frm_buf.meta_dma, mtkbuf->frm_buf.buf_att);
 		dma_buf_put(mtkbuf->frm_buf.meta_dma);
@@ -2166,7 +2215,7 @@ static void vb2ops_venc_buf_finish(struct vb2_buffer *vb)
 			mtkbuf->frm_buf.qpmap_dma,
 			(unsigned long)mtkbuf->frm_buf.qpmap_dma_addr);
 		if (mtkbuf->frm_buf.qpmap_sgt != NULL) {
-			dma_buf_unmap_attachment(mtkbuf->frm_buf.qpmap_dma_att,
+			dma_buf_unmap_attachment_unlocked(mtkbuf->frm_buf.qpmap_dma_att,
 			mtkbuf->frm_buf.qpmap_sgt, DMA_TO_DEVICE);
 			dma_buf_detach(mtkbuf->frm_buf.qpmap_dma, mtkbuf->frm_buf.qpmap_dma_att);
 		}
@@ -2253,6 +2302,7 @@ static int vb2ops_venc_start_streaming(struct vb2_queue *q, unsigned int count)
 
 	if ((ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_H264 ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_H265 ||
+	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_HEVC ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_HEIF ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_MPEG4) &&
 	    (ctx->enc_params.seq_hdr_mode !=
@@ -2283,7 +2333,7 @@ static int vb2ops_venc_start_streaming(struct vb2_queue *q, unsigned int count)
 	return 0;
 
 err_set_param:
-	for (i = 0; i < q->num_buffers; ++i) {
+	for (i = 0; i < vb2_get_num_buffers(q); ++i) {
 		if (q->bufs[i]->state == VB2_BUF_STATE_ACTIVE) {
 			mtk_v4l2_debug(0, "[%d] id=%d, type=%d, %d -> VB2_BUF_STATE_QUEUED",
 					ctx->id, i, q->type,
@@ -2321,7 +2371,7 @@ static void vb2ops_venc_stop_streaming(struct vb2_queue *q)
 			if (ret == -EIO) {
 				dstq = &ctx->m2m_ctx->cap_q_ctx.q;
 				srcq = &ctx->m2m_ctx->out_q_ctx.q;
-				for (i = 0; i < dstq->num_buffers; i++) {
+				for (i = 0; i < vb2_get_num_buffers(dstq); i++) {
 					dst_vb2_v4l2 = container_of(
 						dstq->bufs[i], struct vb2_v4l2_buffer, vb2_buf);
 					dstbuf = container_of(
@@ -2330,7 +2380,7 @@ static void vb2ops_venc_stop_streaming(struct vb2_queue *q)
 						v4l2_m2m_buf_done(&dstbuf->vb, VB2_BUF_STATE_ERROR);
 				}
 
-				for (i = 0; i < srcq->num_buffers; i++) {
+				for (i = 0; i < vb2_get_num_buffers(srcq); i++) {
 					src_vb2_v4l2 = container_of(
 						srcq->bufs[i], struct vb2_v4l2_buffer, vb2_buf);
 					srcbuf = container_of(
@@ -2767,7 +2817,7 @@ void mtk_venc_check_queue_cnt(struct mtk_vcodec_ctx *ctx, struct vb2_queue *vq)
 	mtk_v4l2_debug(0,
 		"[%d] type %d queued_cnt %d done_cnt %d rdy_q_cnt %d tatal %d",
 		ctx->id, vq->type, vq->queued_count,
-		done_list_cnt, rdy_q_cnt, vq->num_buffers);
+		done_list_cnt, rdy_q_cnt, vb2_get_num_buffers(vq));
 }
 
 /*
@@ -3006,6 +3056,7 @@ static void m2mops_venc_device_run(void *priv)
 
 	if ((ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_H264 ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_H265 ||
+	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_HEVC ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_HEIF ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_MPEG4 ||
 	     ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc == V4L2_PIX_FMT_H263) &&
@@ -3574,8 +3625,8 @@ int mtk_vcodec_enc_ctrls_setup(struct mtk_vcodec_ctx *ctx)
 	return 0;
 }
 
-static void *mtk_venc_dc_attach_dmabuf(struct device *dev, struct dma_buf *dbuf,
-	unsigned long size, enum dma_data_direction dma_dir)
+static void *mtk_venc_dc_attach_dmabuf(struct vb2_buffer *vb, struct device *dev,
+	struct dma_buf *dbuf, unsigned long size)
 {
 	struct vb2_dc_buf *buf;
 	struct dma_buf_attachment *dba;
@@ -3602,7 +3653,8 @@ static void *mtk_venc_dc_attach_dmabuf(struct device *dev, struct dma_buf *dbuf,
 	/* always skip cache operations, we handle it manually */
 	dba->dma_map_attrs |= DMA_ATTR_SKIP_CPU_SYNC;
 
-	buf->dma_dir = dma_dir;
+	buf->vb = vb;
+	buf->dma_dir = vb->vb2_queue->dma_dir;
 	buf->size = size;
 	buf->db_attach = dba;
 
@@ -3739,7 +3791,7 @@ void mtk_vcodec_enc_empty_queues(struct file *file, struct mtk_vcodec_ctx *ctx)
 {
 	struct vb2_buffer *dst_buf = NULL;
 	struct vb2_v4l2_buffer *src_vb2_v4l2, *dst_vb2_v4l2;
-	struct v4l2_fh *fh = file->private_data;
+	struct v4l2_fh *fh = file_to_v4l2_fh(file);
 
 	// error handle for release before stream-off
 	//  stream off both queue mannually.
@@ -3771,5 +3823,6 @@ void mtk_vcodec_enc_release(struct mtk_vcodec_ctx *ctx)
 	if (ret)
 		mtk_v4l2_err("venc_if_deinit failed=%d", ret);
 }
+MODULE_IMPORT_NS("DMA_BUF");
 MODULE_LICENSE("GPL v2");
 

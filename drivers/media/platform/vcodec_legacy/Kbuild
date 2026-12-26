@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-2.0
+# V4L2 codec drivers for MT6789, speaking the IPI and shared memory
+# layout of the 5.10 based vendor v3avpud daemon.
+
+X := $(src)
+MT := $(X)/../../../misc/mediatek
+
+ccflags-y += -iquote $(X)/include -iquote $(X)/../mtk-vcu -iquote $(X)/mtk-vcodec \
+             -iquote $(X)/mtk-vcodec/vdec -iquote $(X)/mtk-vcodec/venc \
+             -I$(MT)/smi -I$(MT)/trusted_mem -I$(MT)/cmdq/mailbox -I$(MT)/mtk-interconnect -I$(MT)/slbc \
+             -I$(X)/../../../iommu -I$(X)/../../../dma-buf/heaps -I$(MT)/iommu -I$(MT)/include/mt-plat \
+             -I$(MT)/cmdq -I$(MT)/vcp/rv -I$(MT)/vcp/include -I$(MT)/iommu -I$(MT)/cpufreq_lite \
+             -include $(X)/../../../../include/dt-bindings/memory/mtk-memory-port.h \
+             -DCONFIG_VIDEO_MEDIATEK_VCU=1 -DCONFIG_MTK_IOMMU=1 \
+             -Werror=incompatible-pointer-types -Werror=int-conversion \
+             -Werror=incompatible-function-pointer-types-strict -Werror=cast-function-type-strict
+
+obj-m += mtk-vcodec-common.o
+mtk-vcodec-common-y := mtk-vcodec/mtk_vcodec_util.o \
+    mtk-vcodec/mtk_vcodec_intr.o
+
+obj-m += mtk-vcodec-dec.o
+mtk-vcodec-dec-y := mtk-vcodec/mtk_vcodec_dec_drv.o \
+    mtk-vcodec/mtk_vcodec_dec.o \
+    mtk-vcodec/mtk_vcodec_dec_pm.o \
+    mtk-vcodec/vdec_drv_if.o \
+    mtk-vcodec/v1/mtk_vcodec_dec_pm_plat.o \
+    mtk-vcodec/v1/vcodec_dvfs.o \
+    mtk-vcodec/vdec/vdec_common_if.o \
+    mtk-vcodec/vdec/vdec_vcu_if.o
+
+obj-m += mtk-vcodec-enc.o
+mtk-vcodec-enc-y := mtk-vcodec/mtk_vcodec_enc_drv.o \
+    mtk-vcodec/mtk_vcodec_enc.o \
+    mtk-vcodec/mtk_vcodec_enc_pm.o \
+    mtk-vcodec/venc_drv_if.o \
+    mtk-vcodec/v1/mtk_vcodec_enc_pm_plat.o \
+    mtk-vcodec/v1/vcodec_dvfs.o \
+    mtk-vcodec/venc/venc_common_if.o \
+    mtk-vcodec/venc/venc_vcu_if.o

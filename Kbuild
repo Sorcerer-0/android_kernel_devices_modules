@@ -982,6 +982,7 @@ CFLAGS_drivers/misc/mediatek/mdpm/mtk_mdpm.o += -DCONFIG_MTK_ECCCI_DRIVER=1
 
 
 # 17. Media C2 Video Codec (MTK VCU + VCODEC DEC/ENC)
+obj-m += drivers/media/platform/vcodec_legacy/
 VCODEC_CFLAGS := -I$(DM)/drivers/media/platform/mtk-vcodec \
                  -I$(DM)/drivers/media/platform/mtk-vcodec/vdec \
                  -I$(DM)/drivers/media/platform/mtk-vcodec/venc \
@@ -1008,54 +1009,6 @@ mtk-vcu-y := \
     drivers/media/platform/mtk-vcu/mtk_vcodec_mem.o
 CFLAGS_drivers/media/platform/mtk-vcu/mtk_vcu.o := $(VCODEC_CFLAGS)
 CFLAGS_drivers/media/platform/mtk-vcu/mtk_vcodec_mem.o := $(VCODEC_CFLAGS)
-
-obj-m += mtk-vcodec-common.o
-mtk-vcodec-common-y := \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_util.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_intr.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_fence.o
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_util.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_intr.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_fence.o := $(VCODEC_CFLAGS)
-
-obj-m += mtk-vcodec-dec.o
-mtk-vcodec-dec-y := \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_dec_drv.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_dec.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_dec_pm.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_dec_slc.o \
-    drivers/media/platform/mtk-vcodec/vdec_drv_if.o \
-    drivers/media/platform/mtk-vcodec/vdvfs_vqos/mtk_vcodec_dec_pm_plat.o \
-    drivers/media/platform/mtk-vcodec/vdvfs_vqos/vcodec_dvfs.o \
-    drivers/media/platform/mtk-vcodec/vdec/vdec_common_if.o \
-    drivers/media/platform/mtk-vcodec/vdec/vdec_vcu_if.o
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_dec_drv.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_dec.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_dec_pm.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_dec_slc.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/vdec_drv_if.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/vdvfs_vqos/mtk_vcodec_dec_pm_plat.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/vdvfs_vqos/vcodec_dvfs.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/vdec/vdec_common_if.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/vdec/vdec_vcu_if.o := $(VCODEC_CFLAGS)
-
-obj-m += mtk-vcodec-enc.o
-mtk-vcodec-enc-y := \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_enc_drv.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_enc.o \
-    drivers/media/platform/mtk-vcodec/mtk_vcodec_enc_pm.o \
-    drivers/media/platform/mtk-vcodec/venc_drv_if.o \
-    drivers/media/platform/mtk-vcodec/vdvfs_vqos/mtk_vcodec_enc_pm_plat.o \
-    drivers/media/platform/mtk-vcodec/vdvfs_vqos/vcodec_dvfs.o \
-    drivers/media/platform/mtk-vcodec/venc/venc_common_if.o \
-    drivers/media/platform/mtk-vcodec/venc/venc_vcu_if.o
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_enc_drv.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_enc.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/mtk_vcodec_enc_pm.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/venc_drv_if.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/vdvfs_vqos/mtk_vcodec_enc_pm_plat.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/venc/venc_common_if.o := $(VCODEC_CFLAGS)
-CFLAGS_drivers/media/platform/mtk-vcodec/venc/venc_vcu_if.o := $(VCODEC_CFLAGS)
 
 # 18. VDEC-FMT + MDP (MT6789) for Media C2 YUV->RGB / Format Conversion
 VDEC_FMT_CFLAGS := -I$(DM)/drivers/misc/mediatek/mtk-interconnect \
