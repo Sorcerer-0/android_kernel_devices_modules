@@ -46,9 +46,8 @@
 #include <mt-plat/met_drv.h>
 #endif
 
-#include <trace/hooks/ipv6.h>
-#include <mindone/compat-gro.h>
-#include <mindone/compat-timer.h>
+#include "mindone/compat-gro.h"
+#include "mindone/compat-timer.h"
 
 struct ccmni_ctl_block *ccmni_ctl_blk[MAX_MD_NUM];
 

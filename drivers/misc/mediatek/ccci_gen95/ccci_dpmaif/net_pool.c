@@ -27,7 +27,7 @@
 #include <linux/of_address.h>
 #include <linux/syscore_ops.h>
 
-#include <mt-plat/mtk_ccci_common.h>
+#include "mt-plat/mtk_ccci_common.h"
 
 #include "ccci_config.h"
 #include "ccci_debug.h"

@@ -115,7 +115,7 @@ static void md_pt_low_battery_cb(enum LOW_BATTERY_LEVEL_TAG level, void *data)
 		intensity = 0;
 	md_throttle_cmd = TMC_CTRL_CMD_TX_POWER | level << 8 | priv->cur_temp_stage << 12 |
 		PT_LOW_BATTERY_VOLTAGE_WITH_TEMP << 16 | intensity << 24;
-	ret = exec_ccci_kern_func(ID_THROTTLING_CFG,
+	ret = exec_ccci_kern_func_by_md_id(MD_SYS1, ID_THROTTLING_CFG,
 		(char *)&md_throttle_cmd, 4);
 
 	pr_notice("%s: send cmd to CCCI ret=%d, cmd=0x%x\n", __func__, ret,
@@ -159,7 +159,7 @@ static void md_bp_cb(enum BATTERY_PERCENT_LEVEL_TAG bp_level)
 
 	md_throttle_cmd = TMC_CTRL_CMD_LOW_POWER_IND | val << 8;
 
-	ret = exec_ccci_kern_func(ID_THROTTLING_CFG, (char *)&md_throttle_cmd, 4);
+	ret = exec_ccci_kern_func_by_md_id(MD_SYS1, ID_THROTTLING_CFG, (char *)&md_throttle_cmd, 4);
 
 	pr_notice("%s: send cmd to CCCI ret=%d, cmd=0x%x\n", __func__, ret, md_throttle_cmd);
 }
@@ -170,7 +170,7 @@ static void md_bp_uisoc_chg_cb(unsigned int chg_state, unsigned int soc)
 	int ret;
 
 	md_throttle_cmd = TMC_CTRL_CMD_LOW_POWER_IND | soc << 8 | chg_state << 16;
-	ret = exec_ccci_kern_func(ID_THROTTLING_CFG, (char *)&md_throttle_cmd, 4);
+	ret = exec_ccci_kern_func_by_md_id(MD_SYS1, ID_THROTTLING_CFG, (char *)&md_throttle_cmd, 4);
 	if (ret) {
 		pr_info("%s: error, ret=%d, cmd=0x%x\n", __func__, ret, md_throttle_cmd);
 		return;
@@ -195,7 +195,7 @@ static void md_pt_over_current_cb(enum BATTERY_OC_LEVEL_TAG level, void *data)
 			intensity = 0;
 		md_throttle_cmd = TMC_CTRL_CMD_TX_POWER | level << 8 | PT_OVER_CURRENT << 16 |
 			intensity << 24;
-		ret = exec_ccci_kern_func(ID_THROTTLING_CFG,
+		ret = exec_ccci_kern_func_by_md_id(MD_SYS1, ID_THROTTLING_CFG,
 			(char *)&md_throttle_cmd, 4);
 
 		pr_notice("%s: send cmd to CCCI ret=%d, cmd=0x%x\n", __func__, ret,

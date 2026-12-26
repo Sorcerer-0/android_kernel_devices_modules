@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: GPL-2.0
+# ECCCI modem stack for MT6789 (gen95, md_id based API).
+
+X := $(src)
+MT := $(X)/..
+
+# -iquote is searched before every -I, so these headers win over the
+# newer eccci copies that other modules in this tree use.
+ccflags-y += -iquote $(X)/include -iquote $(X)/include/mt-plat \
+             -I$(MT)/pbm -I$(MT)/mdpm -I$(MT)/scp/include -I$(MT)/scp/rv \
+             -DCCCI_KMODULE_ENABLE=1 -DCONFIG_MTK_AEE_IPANIC=1 \
+             -DCONFIG_MTK_TINYSYS_SCP_SUPPORT=1 -DCONFIG_MTK_DVFSRC=1 \
+             -Werror=incompatible-pointer-types -Werror=int-conversion \
+             -Werror=incompatible-function-pointer-types-strict -Werror=cast-function-type-strict
+
+CCCI_UTIL_LIB_FLAGS := -iquote $(X)/ccci_util_lib
+obj-m += ccci_util_lib.o
+ccci_util_lib-y := \
+    ccci_util_lib/ccci_util_lib_fo.o \
+    ccci_util_lib/ccci_util_lib_load_img.o \
+    ccci_util_lib/ccci_util_lib_sys.o \
+    ccci_util_lib/ccci_private_log.o \
+    ccci_util_lib/ccci_util_lib_time.o \
+    ccci_util_lib/ccci_util_lib_main.o \
+    ccci_util_lib/ccci_util_ld_md_errno.o \
+    ccci_util_lib/ccci_util_broadcast.o \
+    ccci_util_lib/ccci_util_pin_broadcast.o \
+    ccci_util_lib/ccci_util_sib.o \
+    ccci_util_lib/ccci_util_lib_reserved_mem.o \
+    ccci_util_lib/ccci_util_md_rat.o
+CFLAGS_ccci_util_lib/ccci_util_lib_fo.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_lib_load_img.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_lib_sys.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_private_log.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_lib_time.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_lib_main.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_ld_md_errno.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_broadcast.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_pin_broadcast.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_sib.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_lib_reserved_mem.o := $(CCCI_UTIL_LIB_FLAGS)
+CFLAGS_ccci_util_lib/ccci_util_md_rat.o := $(CCCI_UTIL_LIB_FLAGS)
+
+CCCI_MD_ALL_FLAGS := -iquote $(X)/ccci_md_all -iquote $(X)/ccci_md_all/inc -iquote $(X)/ccci_md_all/platform -iquote $(X)/ccci_md_all/hif -iquote $(X)/ccci_md_all/port -iquote $(X)/ccci_md_all/fsm -iquote $(X)/ccci_md_all/udc -iquote $(X)/ccci_md_all/udc/udc_lib_inc -iquote $(X)/ccmni -include $(X)/ccci_md_all/mtk_sip_svc_ext.h
+obj-m += ccci_md_all.o
+ccci_md_all-y := \
+    ccci_md_all/ccci_auxadc.o \
+    ccci_md_all/ccci_core.o \
+    ccci_md_all/ccci_bm.o \
+    ccci_md_all/ccci_modem.o \
+    ccci_md_all/modem_sys1.o \
+    ccci_md_all/udc/udc.o \
+    ccci_md_all/hif/ccci_hif.o \
+    ccci_md_all/port/port_cfg.o \
+    ccci_md_all/port/port_char.o \
+    ccci_md_all/port/port_ctlmsg.o \
+    ccci_md_all/port/port_udc.o \
+    ccci_md_all/port/port_ipc.o \
+    ccci_md_all/port/port_net.o \
+    ccci_md_all/port/port_poller.o \
+    ccci_md_all/port/port_proxy.o \
+    ccci_md_all/port/port_rpc.o \
+    ccci_md_all/port/port_smem.o \
+    ccci_md_all/port/port_sysmsg.o \
+    ccci_md_all/port/ccci_swtp.o \
+    ccci_md_all/fsm/ccci_fsm.o \
+    ccci_md_all/fsm/ccci_fsm_ioctl.o \
+    ccci_md_all/fsm/ccci_fsm_monitor.o \
+    ccci_md_all/fsm/ccci_fsm_poller.o \
+    ccci_md_all/fsm/ccci_fsm_ee.o \
+    ccci_md_all/fsm/ccci_fsm_sys.o \
+    ccci_md_all/fsm/mdee_dumper_v1.o \
+    ccci_md_all/fsm/mdee_dumper_v2.o \
+    ccci_md_all/fsm/mdee_dumper_v3.o \
+    ccci_md_all/fsm/mdee_dumper_v5.o \
+    ccci_md_all/platform/ccci_platform.o \
+    ccci_md_all/platform/ap_md_reg_dump.o \
+    ccci_md_all/platform/md_sys1_platform.o
+CFLAGS_ccci_md_all/ccci_auxadc.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/ccci_core.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/ccci_bm.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/ccci_modem.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/modem_sys1.o := $(CCCI_MD_ALL_FLAGS) -DCONFIG_MTK_PBM=1
+CFLAGS_ccci_md_all/udc/udc.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/hif/ccci_hif.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_cfg.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_char.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_ctlmsg.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_udc.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_ipc.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_net.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_poller.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_proxy.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_rpc.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_smem.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/port_sysmsg.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/port/ccci_swtp.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/ccci_fsm.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/ccci_fsm_ioctl.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/ccci_fsm_monitor.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/ccci_fsm_poller.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/ccci_fsm_ee.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/ccci_fsm_sys.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/mdee_dumper_v1.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/mdee_dumper_v2.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/mdee_dumper_v3.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/fsm/mdee_dumper_v5.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/platform/ccci_platform.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/platform/ap_md_reg_dump.o := $(CCCI_MD_ALL_FLAGS)
+CFLAGS_ccci_md_all/platform/md_sys1_platform.o := $(CCCI_MD_ALL_FLAGS)
+
+CCCI_CCIF_FLAGS := -iquote $(X)/ccci_md_all -iquote $(X)/ccci_md_all/inc -iquote $(X)/ccci_md_all/platform -iquote $(X)/ccci_md_all/hif -iquote $(X)/ccci_md_all/port -iquote $(X)/ccci_md_all/fsm -iquote $(X)/ccci_md_all/udc -iquote $(X)/ccci_md_all/udc/udc_lib_inc -iquote $(X)/ccmni
+obj-m += ccci_ccif.o
+ccci_ccif-y := \
+    ccci_ccif/ccci_ringbuf.o \
+    ccci_ccif/ccci_hif_ccif.o
+CFLAGS_ccci_ccif/ccci_ringbuf.o := $(CCCI_CCIF_FLAGS)
+CFLAGS_ccci_ccif/ccci_hif_ccif.o := $(CCCI_CCIF_FLAGS)
+
+CCCI_DPMAIF_FLAGS := -iquote $(X)/ccci_md_all -iquote $(X)/ccci_md_all/inc -iquote $(X)/ccci_md_all/platform -iquote $(X)/ccci_md_all/hif -iquote $(X)/ccci_md_all/port -iquote $(X)/ccci_md_all/fsm -iquote $(X)/ccci_md_all/udc -iquote $(X)/ccci_md_all/udc/udc_lib_inc -iquote $(X)/ccmni
+obj-m += ccci_dpmaif.o
+ccci_dpmaif-y := \
+    ccci_dpmaif/ccci_hif_dpmaif.o \
+    ccci_dpmaif/dpmaif_drv.o \
+    ccci_dpmaif/ccci_hif_dpmaif_comm.o \
+    ccci_dpmaif/ccci_hif_dpmaif_v3.o \
+    ccci_dpmaif/dpmaif_drv_v3.o \
+    ccci_dpmaif/dpmaif_bat.o \
+    ccci_dpmaif/dpmaif_bat_v3.o \
+    ccci_dpmaif/dpmaif_debug.o \
+    ccci_dpmaif/net_speed.o \
+    ccci_dpmaif/ccci_hif_dpmaif_v1.o \
+    ccci_dpmaif/dpmaif_drv_v1.o \
+    ccci_dpmaif/net_pool.o \
+    ccci_dpmaif/md_spd_dvfs_fn.o \
+    ccci_dpmaif/md_spd_dvfs_method.o
+CFLAGS_ccci_dpmaif/ccci_hif_dpmaif.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/dpmaif_drv.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/ccci_hif_dpmaif_comm.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/ccci_hif_dpmaif_v3.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/dpmaif_drv_v3.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/dpmaif_bat.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/dpmaif_bat_v3.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/dpmaif_debug.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/net_speed.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/ccci_hif_dpmaif_v1.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/dpmaif_drv_v1.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/net_pool.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/md_spd_dvfs_fn.o := $(CCCI_DPMAIF_FLAGS)
+CFLAGS_ccci_dpmaif/md_spd_dvfs_method.o := $(CCCI_DPMAIF_FLAGS)
+
+CCCI_FSM_SCP_FLAGS := -iquote $(X)/ccci_md_all -iquote $(X)/ccci_md_all/inc -iquote $(X)/ccci_md_all/platform -iquote $(X)/ccci_md_all/hif -iquote $(X)/ccci_md_all/port -iquote $(X)/ccci_md_all/fsm -iquote $(X)/ccci_md_all/udc -iquote $(X)/ccci_md_all/udc/udc_lib_inc -iquote $(X)/ccmni -include $(X)/ccci_md_all/mtk_sip_svc_ext.h
+obj-m += ccci_fsm_scp.o
+ccci_fsm_scp-y := \
+    ccci_fsm_scp/ccci_fsm_scp.o
+CFLAGS_ccci_fsm_scp/ccci_fsm_scp.o := $(CCCI_FSM_SCP_FLAGS)
+
+CCMNI_FLAGS := -iquote $(X)/ccmni -iquote $(X)/ccci_md_all/inc
+obj-m += ccmni.o
+ccmni-y := \
+    ccmni/ccmni.o
+CFLAGS_ccmni/ccmni.o := $(CCMNI_FLAGS)

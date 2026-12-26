@@ -4,8 +4,8 @@
  */
 
 #include <linux/list.h>
-#include <mindone/compat-timer.h>
-#include <mindone/compat-hrtimer.h>
+#include "mindone/compat-timer.h"
+#include "mindone/compat-hrtimer.h"
 #include "mtk_sip_svc_ext.h"
 #include <linux/device.h>
 #include <linux/module.h>
@@ -4789,7 +4789,7 @@ static void dpmaif_smem_tx_irq_func(unsigned char user_id)
 static inline int dpmaif_set_skb_data_to_smem_drb(struct dpmaif_tx_queue *txq,
 	struct sk_buff *skb, int qno, unsigned int send_cnt)
 {
-	unsigned int cur_idx = 0, is_frag = 0, c_bit = 0, wt_cnt = 0, data_len = 0, payload_cnt = 0;
+	unsigned int cur_idx = 0, data_len = 0, i;
 	struct drb_queue_info *drb_qinfo = NULL;
 	struct dpmaif_drb_pd  *smem_drb_base = NULL;
 	struct dpmaif_drb_skb *smem_drb_skb  = NULL;
@@ -4860,63 +4860,49 @@ static inline int dpmaif_set_skb_data_to_smem_drb(struct dpmaif_tx_queue *txq,
 
 	cur_idx = ringbuf_get_next_idx(drb_qinfo->sz, cur_idx, 1);
 
-	payload_cnt = send_cnt - 1;
+	/* the modem asserts on multi-fragment packets, so send one linear copy */
+	smem_data_addr = dpmaif_ctrl->smem_drb_qbuf_vir[qno] +
+					(DPMA_SKB_DATA_LEN * drb_qbuf_inf->wr);
+	phy_addr = dpmaif_ctrl->smem_drb_qbuf_phy[qno] +
+					(DPMA_SKB_DATA_LEN * drb_qbuf_inf->wr);
+	data_len = skb_headlen(skb);
+	memcpy_toio(smem_data_addr, skb->data, data_len);
 	shinfo = skb_shinfo(skb);
+	for (i = 0; i < shinfo->nr_frags; i++) {
+		skb_frag_t *frag = &shinfo->frags[i];
 
-	for (wt_cnt = 0; wt_cnt < payload_cnt; wt_cnt++) {
-		if (wt_cnt == 0) {
-			data_len = skb_headlen(skb);
-			data_addr = skb->data;
-			is_frag = 0;
-
-		} else {
-			skb_frag_t *frag = shinfo->frags + (wt_cnt - 1);
-
-			data_len = skb_frag_size(frag);
-			data_addr = skb_frag_address(frag);
-			is_frag = 1;
-		}
-
-		if (wt_cnt == payload_cnt - 1)
-			c_bit = 0;
-		else
-			c_bit = 1;
-
-		smem_data_addr = dpmaif_ctrl->smem_drb_qbuf_vir[qno] +
-						(DPMA_SKB_DATA_LEN * drb_qbuf_inf->wr);
-		phy_addr = (phys_addr_t)((void *)dpmaif_ctrl->smem_drb_qbuf_phy[qno] +
-						(DPMA_SKB_DATA_LEN * drb_qbuf_inf->wr));
-		memcpy_toio(smem_data_addr, data_addr, data_len);
-
-		drb_qbuf_inf->wr = ringbuf_get_next_idx(drb_qbuf_inf->sz, drb_qbuf_inf->wr, 1);
-
-		drb_pd = &smem_drb_base[cur_idx];
-		drb_pd->dtyp = DES_DTYP_PD;
-		drb_pd->c_bit = c_bit;
-		drb_pd->data_len = data_len;
-		drb_pd->p_data_addr = phy_addr & 0xFFFFFFFF;
-#if IS_ENABLED(CONFIG_ARM64)
-		drb_pd->data_addr_ext = (phy_addr >> 32) & 0xFF;
-#else
-		drb_pd->data_addr_ext = 0;
-#endif
-		drb_skb = &smem_drb_skb[cur_idx];
-		drb_skb->skb = skb;
-		drb_skb->phy_addr = phy_addr;
-		drb_skb->data_len = data_len;
-		drb_skb->drb_idx = cur_idx;
-		drb_skb->is_msg = 0;
-		drb_skb->is_frag = is_frag;
-		drb_skb->is_last_one = (c_bit == 0 ? 1 : 0);
-
-		cur_idx = ringbuf_get_next_idx(drb_qinfo->sz, cur_idx, 1);
+		memcpy_toio(smem_data_addr + data_len, skb_frag_address(frag),
+			skb_frag_size(frag));
+		data_len += skb_frag_size(frag);
 	}
+
+	drb_qbuf_inf->wr = ringbuf_get_next_idx(drb_qbuf_inf->sz, drb_qbuf_inf->wr, 1);
+
+	drb_pd = &smem_drb_base[cur_idx];
+	drb_pd->dtyp = DES_DTYP_PD;
+	drb_pd->c_bit = 0;
+	drb_pd->data_len = data_len;
+	drb_pd->p_data_addr = lower_32_bits(phy_addr);
+	drb_pd->data_addr_ext = upper_32_bits(phy_addr) & 0xFF;
+
+	drb_skb = &smem_drb_skb[cur_idx];
+	drb_skb->skb = skb;
+	drb_skb->phy_addr = phy_addr;
+	drb_skb->data_len = data_len;
+	drb_skb->drb_idx = cur_idx;
+	drb_skb->is_msg = 0;
+	drb_skb->is_frag = 0;
+	drb_skb->is_last_one = 1;
+
+	cur_idx = ringbuf_get_next_idx(drb_qinfo->sz, cur_idx, 1);
 
 	/* debug: tx on ccci_channel && HW Q */
 	ccci_channel_update_packet_counter(
 		dpmaif_ctrl->traffic_info.logic_ch_pkt_pre_cnt, &ccci_h);
 
 	atomic_sub(send_cnt, &txq->tx_budget);
+	/* the modem polls wr, so the payload and descriptors must land first */
+	wmb();
 	drb_qinfo->wr = cur_idx;
 
 	/* 3.3 submit drb descriptor*/
@@ -4931,8 +4917,8 @@ static int dpmaif_handle_skb_data(struct sk_buff *skb, int qno,
 		struct dpmaif_tx_queue *txq)
 {
 	struct drb_queue_info *drb_qinfo = NULL;
-	struct skb_shared_info *info = NULL;
-	unsigned int remain_cnt = 0, send_cnt = 0, payload_cnt = 0;
+	/* 1: msg drb, 1: linear payload drb */
+	unsigned int remain_cnt = 0, send_cnt = 2;
 	unsigned long flags = 0;
 	int ret = 0;
 
@@ -4942,13 +4928,13 @@ static int dpmaif_handle_skb_data(struct sk_buff *skb, int qno,
 		return -ENODEV;
 	}
 
-	info = skb_shinfo(skb);
-	if (info->frag_list != NULL)
-		CCCI_ERROR_LOG(0, TAG, "[%s] error: skb frag_list not supported!\n", __func__);
-
-	payload_cnt = info->nr_frags + 1;
-	/* nr_frags: frag cnt, 1: skb->data, 1: msg drb */
-	send_cnt = payload_cnt + 1;
+	if (skb_shinfo(skb)->frag_list ||
+	    skb->len - sizeof(struct ccci_header) > DPMA_SKB_DATA_LEN) {
+		CCCI_ERROR_LOG(0, TAG, "[%s] error: drop skb, len %u\n",
+			__func__, skb->len);
+		dev_kfree_skb_any(skb);
+		return 0;
+	}
 
 	spin_lock_irqsave(&txq->tx_lock, flags);
 

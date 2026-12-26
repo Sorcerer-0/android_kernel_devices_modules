@@ -34,7 +34,7 @@
 #endif
 
 #include <linux/regulator/consumer.h> /* for MD PMIC */
-#include <vcorefs_v3/mtk_vcorefs_manager.h>
+#include "vcorefs_v3/mtk_vcorefs_manager.h"
 
 #include "ccci_core.h"
 #include "ccci_platform.h"

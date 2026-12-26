@@ -13,7 +13,7 @@
 #include <linux/interrupt.h>
 #include <linux/hrtimer.h>
 #include <linux/skbuff.h>
-#include <mt-plat/mtk_ccci_common.h>
+#include "mt-plat/mtk_ccci_common.h"
 
 #include "ccci_config.h"
 #include "ccci_bm.h"

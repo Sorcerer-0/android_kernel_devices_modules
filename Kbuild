@@ -655,7 +655,7 @@ obj-m += md_cooling_all.o
 md_cooling_all-y := \
     drivers/thermal/mediatek/md_cooling.o \
     drivers/thermal/mediatek/md_cooling_debugfs.o
-CFLAGS_drivers/thermal/mediatek/md_cooling.o := -DCONFIG_MTK_MD_THERMAL=1 -iquote $(DM)/drivers/thermal/mediatek
+CFLAGS_drivers/thermal/mediatek/md_cooling.o := -DCONFIG_MTK_MD_THERMAL=1 -iquote $(DM)/drivers/misc/mediatek/ccci_gen95/include/mt-plat -iquote $(DM)/drivers/thermal/mediatek
 
 obj-m += leds-mtk-disp.o
 leds-mtk-disp-y := drivers/leds/leds-mtk-disp.o
@@ -896,27 +896,7 @@ sensorhub-y := \
     drivers/misc/mediatek/sensor/2.0/sensorhub/sap_custom_cmd.o
 CFLAGS_drivers/misc/mediatek/sensor/2.0/sensorhub/sap_custom_cmd.o := -DCONFIG_MTK_TINYSYS_SAP_SUPPORT=1
 
-obj-m += ccci_util_lib.o
-ccci_util_lib-y := \
-    drivers/misc/mediatek/ccci_util/ccci_private_log.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_boot_args.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_broadcast.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_dummy.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_img_parsing.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_ld_md_errno.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_lib_fo.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_lib_load_img.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_lib_main.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_lib_reserved_mem.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_lib_sys.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_md_mem.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_md_rat.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_pin_broadcast.o \
-    drivers/misc/mediatek/ccci_util/ccci_util_sib.o
 
-obj-m += ccmni.o
-ccmni-y := drivers/misc/mediatek/ccmni/ccmni.o
-CFLAGS_drivers/misc/mediatek/ccmni/ccmni.o := -I$(DM)/drivers/misc/mediatek/rps
 
 obj-m += btif_drv.o
 btif_drv-y := \
@@ -973,6 +953,8 @@ CFLAGS_drivers/misc/mediatek/typec/tcpc/tcpc_mt6375.o := \
     -I$(DM)/drivers/misc/mediatek/typec/tcpc \
     -I$(DM)/drivers/power/supply
 
+obj-m += drivers/misc/mediatek/ccci_gen95/
+
 # 16. ECCCI Modem / Baseband / RIL (MT6789)
 ccflags-y += -DCCCI_KMODULE_ENABLE \
              -I$(DM)/drivers/misc/mediatek/eccci \
@@ -994,73 +976,10 @@ obj-m += mtk_mdpm.o
 mtk_mdpm-y := drivers/misc/mediatek/mdpm/mtk_mdpm.o
 CFLAGS_drivers/misc/mediatek/mdpm/mtk_mdpm.o += -DCONFIG_MTK_ECCCI_DRIVER=1
 
-obj-m += ccci_auxadc.o
-ccci_auxadc-y := drivers/misc/mediatek/eccci/ccci_auxadc.o
 
-obj-m += ccci_ccif.o
-ccci_ccif-y := \
-    drivers/misc/mediatek/eccci/hif/ccci_hif_ccif.o \
-    drivers/misc/mediatek/eccci/hif/ccci_ringbuf.o
 
-obj-m += ccci_dpmaif.o
-ccci_dpmaif-y := \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_bat.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_com.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_debug.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_drv_com.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_drv_v1.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_drv_v2.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_drv_v3.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_page_pool.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_resv_mem.o \
-    drivers/misc/mediatek/eccci/hif/ccci_dpmaif_v1_6789.o \
-    drivers/misc/mediatek/eccci/hif/md_spd_dvfs_fn.o \
-    drivers/misc/mediatek/eccci/hif/md_spd_dvfs_method.o \
-    drivers/misc/mediatek/eccci/hif/net_pool.o \
-    drivers/misc/mediatek/eccci/hif/net_speed.o
 
-obj-m += ccci_fsm_scp.o
-ccci_fsm_scp-y := drivers/misc/mediatek/eccci/fsm/ccci_fsm_scp_c.o
 
-obj-m += ccci_md_all.o
-ccci_md_all-y := \
-    drivers/misc/mediatek/eccci/ccci_bm.o \
-    drivers/misc/mediatek/eccci/ccci_core.o \
-    drivers/misc/mediatek/eccci/ccci_modem.o \
-    drivers/misc/mediatek/eccci/port/ccci_mbrain.o \
-    drivers/misc/mediatek/eccci/port/ccci_swtp.o \
-    drivers/misc/mediatek/eccci/port/port_cfg.o \
-    drivers/misc/mediatek/eccci/port/port_char.o \
-    drivers/misc/mediatek/eccci/port/port_ctlmsg.o \
-    drivers/misc/mediatek/eccci/port/port_ipc.o \
-    drivers/misc/mediatek/eccci/port/port_kernel_interface.o \
-    drivers/misc/mediatek/eccci/port/port_poller.o \
-    drivers/misc/mediatek/eccci/port/port_proxy.o \
-    drivers/misc/mediatek/eccci/port/port_rpc.o \
-    drivers/misc/mediatek/eccci/port/port_smem.o \
-    drivers/misc/mediatek/eccci/port/port_sysmsg.o \
-    drivers/misc/mediatek/eccci/port/port_udc.o \
-    drivers/misc/mediatek/eccci/udc/udc.o \
-    drivers/misc/mediatek/eccci/hif/ccci_hif.o \
-    drivers/misc/mediatek/eccci/fsm/ap_md_mem.o \
-    drivers/misc/mediatek/eccci/fsm/ap_md_reg_dump.o \
-    drivers/misc/mediatek/eccci/fsm/ap_md_reg_dump_gen93.o \
-    drivers/misc/mediatek/eccci/fsm/ap_md_reg_dump_gen95.o \
-    drivers/misc/mediatek/eccci/fsm/ap_md_reg_dump_gen97.o \
-    drivers/misc/mediatek/eccci/fsm/ccci_fsm.o \
-    drivers/misc/mediatek/eccci/fsm/ccci_fsm_ee.o \
-    drivers/misc/mediatek/eccci/fsm/ccci_fsm_ioctl.o \
-    drivers/misc/mediatek/eccci/fsm/ccci_fsm_monitor.o \
-    drivers/misc/mediatek/eccci/fsm/ccci_fsm_poller.o \
-    drivers/misc/mediatek/eccci/fsm/ccci_fsm_sys.o \
-    drivers/misc/mediatek/eccci/fsm/mdee_dumper_v1.o \
-    drivers/misc/mediatek/eccci/fsm/mdee_dumper_v2.o \
-    drivers/misc/mediatek/eccci/fsm/mdee_dumper_v3.o \
-    drivers/misc/mediatek/eccci/fsm/mdee_dumper_v5.o \
-    drivers/misc/mediatek/eccci/fsm/mdee_dumper_v6.o \
-    drivers/misc/mediatek/eccci/fsm/md_sys1_platform.o \
-    drivers/misc/mediatek/eccci/fsm/modem_sys1.o
-CFLAGS_drivers/misc/mediatek/eccci/port/port_sysmsg.o := -DCONFIG_DEVICE_MODULES_DRM_MEDIATEK=1 -I$(DM)/drivers/gpu/drm/mediatek/mediatek_v2
 
 # 17. Media C2 Video Codec (MTK VCU + VCODEC DEC/ENC)
 VCODEC_CFLAGS := -I$(DM)/drivers/media/platform/mtk-vcodec \
@@ -1437,6 +1356,7 @@ CFLAGS_drivers/misc/mediatek/power_throttling/mtk_cpu_power_throttling.o := $(PO
 obj-m += mtk-md-power-throttling.o
 mtk-md-power-throttling-y := drivers/misc/mediatek/power_throttling/mtk_md_power_throttling.o
 CFLAGS_drivers/misc/mediatek/power_throttling/mtk_md_power_throttling.o := $(POWER_THROTTLE_CFLAGS) -DCONFIG_MTK_BATTERY_OC_POWER_THROTTLING=1 -DCONFIG_MTK_BATTERY_PERCENT_THROTTLING=1
+CFLAGS_drivers/misc/mediatek/power_throttling/mtk_md_power_throttling.o += -iquote $(DM)/drivers/misc/mediatek/ccci_gen95/include/mt-plat
 
 obj-m += mtk-bp-thl.o
 mtk-bp-thl-y := drivers/misc/mediatek/power_throttling/mtk_bp_thl.o
@@ -1475,7 +1395,8 @@ rps_perf-y := drivers/misc/mediatek/rps/rps_perf.o
 CFLAGS_drivers/misc/mediatek/rps/rps_perf.o := -I$(DM)/drivers/misc/mediatek/rps
 endif
 
-MDDP_CFLAGS := -I$(DM)/drivers/misc/mediatek/mddp/include \
+MDDP_CFLAGS := -iquote $(DM)/drivers/misc/mediatek/ccci_gen95/include/mt-plat \
+               -I$(DM)/drivers/misc/mediatek/mddp/include \
                -I$(DM)/drivers/misc/mediatek/include/mt-plat \
                -I$(DM)/drivers/misc/mediatek/eccci
 obj-m += mddp.o

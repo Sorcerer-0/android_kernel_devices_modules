@@ -3,7 +3,7 @@
  * Copyright (C) 2016 MediaTek Inc.
  */
 #include <linux/cdev.h>
-#include <mindone/compat-hrtimer.h>
+#include "mindone/compat-hrtimer.h"
 #include <linux/sched/clock.h>
 #include <linux/device.h>
 #include <linux/fs.h>

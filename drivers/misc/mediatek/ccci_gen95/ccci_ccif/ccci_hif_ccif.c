@@ -4,7 +4,7 @@
  */
 
 #include <linux/list.h>
-#include <mindone/compat-timer.h>
+#include "mindone/compat-timer.h"
 #include "mtk_sip_svc_ext.h"
 #include <linux/device.h>
 #include <linux/module.h>

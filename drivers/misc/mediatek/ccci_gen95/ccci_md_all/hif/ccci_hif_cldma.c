@@ -7,7 +7,7 @@
  * Author: Xiao Wang <xiao.wang@mediatek.com>
  */
 #include <linux/list.h>
-#include <mindone/compat-timer.h>
+#include "mindone/compat-timer.h"
 #include <linux/device.h>
 #include <linux/module.h>
 #include <linux/kernel.h>

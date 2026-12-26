@@ -10,7 +10,7 @@
 #include <linux/types.h>
 #include <asm/cacheflush.h>
 
-#include <mt-plat/mtk_ccci_common.h>
+#include "mt-plat/mtk_ccci_common.h"
 #include "ccci_util_sib.h"
 #include "ccci_util_log.h"
 
