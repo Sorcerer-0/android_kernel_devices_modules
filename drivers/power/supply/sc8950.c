@@ -1799,7 +1799,7 @@ static void sc8950_init_psy(struct sc8950_chip *info)
 	info->psy_desc.name = "charger";
 	info->psy_usb_type = POWER_SUPPLY_USB_TYPE_UNKNOWN;
 
-	psy_cfg.of_node = info->dev->of_node;
+	psy_cfg.fwnode = dev_fwnode(info->dev);
 	psy_cfg.drv_data = info;
 	psy_cfg.supplied_to = sc8950_charger_supplied_to;
 	psy_cfg.num_supplicants = ARRAY_SIZE(sc8950_charger_supplied_to);

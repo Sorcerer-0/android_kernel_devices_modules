@@ -369,7 +369,7 @@ int pe50_hal_init_hardware(struct chg_alg_device *alg, const char **support_ta,
 		PE50_ERR("get bat_manager_psy fail(%d)\n", ret);
 		goto err_free_mem1;
 	}
-	hal->bat_psy = devm_power_supply_get_by_phandle(hal->dev, "gauge");
+	hal->bat_psy = devm_power_supply_get_by_reference(hal->dev, "gauge");
 	if (IS_ERR_OR_NULL(hal->bat_psy)) {
 		ret = IS_ERR(hal->bat_psy) ? PTR_ERR(hal->bat_psy) : -ENODEV;
 		PE50_ERR("get bat_psy fail(%d)\n", ret);
@@ -539,7 +539,7 @@ static int pe50_get_tbat(struct pe50_hal *hal)
 	PE50_DBG("MTK battery is not used.\n");
 	if (IS_ERR_OR_NULL(hal->bat_psy)) {
 		PE50_ERR("%s retry to get bat_psy\n", __func__);
-		hal->bat_psy = devm_power_supply_get_by_phandle(hal->dev, "gauge");
+		hal->bat_psy = devm_power_supply_get_by_reference(hal->dev, "gauge");
 		if (IS_ERR_OR_NULL(hal->bat_psy)) {
 			PE50_ERR("%s Couldn't get bat_psy\n", __func__);
 			ret = 27;
@@ -604,7 +604,7 @@ static int pe50_get_vbat(struct pe50_hal *hal)
 	PE50_DBG("MTK battery is not used.\n");
 	if (IS_ERR_OR_NULL(hal->bat_psy)) {
 		PE50_ERR("%s retry to get bat_psy\n", __func__);
-		hal->bat_psy = devm_power_supply_get_by_phandle(hal->dev, "gauge");
+		hal->bat_psy = devm_power_supply_get_by_reference(hal->dev, "gauge");
 		if (IS_ERR_OR_NULL(hal->bat_psy)) {
 			PE50_ERR("%s Couldn't get bat_psy\n", __func__);
 			goto out;
@@ -681,7 +681,7 @@ int pe50_hal_get_soc(struct chg_alg_device *alg, u32 *soc)
 	PE50_DBG("MTK battery is not used.\n");
 	if (IS_ERR_OR_NULL(hal->bat_psy)) {
 		PE50_ERR("%s retry to get bat_psy\n", __func__);
-		hal->bat_psy = devm_power_supply_get_by_phandle(hal->dev, "gauge");
+		hal->bat_psy = devm_power_supply_get_by_reference(hal->dev, "gauge");
 		if (IS_ERR_OR_NULL(hal->bat_psy)) {
 			PE50_ERR("%s Couldn't get bat_psy\n", __func__);
 			goto out;

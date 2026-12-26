@@ -3342,7 +3342,7 @@ int mmi_get_prop_from_battery(struct mtk_charger *info,
 #else
 	chr_debug("%s MTK battery is not used.\n", __func__);
 	if (IS_ERR_OR_NULL(info->bat_psy)) {
-		info->bat_psy = devm_power_supply_get_by_phandle(&info->pdev->dev, "gauge");
+		info->bat_psy = devm_power_supply_get_by_reference(&info->pdev->dev, "gauge");
 		if (IS_ERR_OR_NULL(info->bat_psy)) {
 			chr_err("[%s]Error getting bat_psy\n", __func__);
 			return -EINVAL;
@@ -5389,7 +5389,7 @@ int mmi_charger_get_batt_status(void)
 	}
 
 	if (IS_ERR_OR_NULL(chg_psy)) {
-		chg_psy = devm_power_supply_get_by_phandle(&mmi_info->pdev->dev,
+		chg_psy = devm_power_supply_get_by_reference(&mmi_info->pdev->dev,
 							   "charger");
 		if (IS_ERR_OR_NULL(chg_psy)) {
 			pr_err("%s, can't get charger psy", __func__);
@@ -6920,7 +6920,7 @@ static int mtk_charger_probe(struct platform_device *pdev)
 		chr_err("%s: devm power fail to get bc12_psy\n", __func__);
 #endif
 
-	info->bat_psy = devm_power_supply_get_by_phandle(&pdev->dev,
+	info->bat_psy = devm_power_supply_get_by_reference(&pdev->dev,
 		"gauge");
 	if (IS_ERR_OR_NULL(info->bat_psy))
 		chr_err("%s: devm power fail to get bat_psy\n", __func__);
