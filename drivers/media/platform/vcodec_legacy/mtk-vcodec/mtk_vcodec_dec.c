@@ -340,6 +340,24 @@ static void get_supported_format(struct mtk_vcodec_ctx *ctx)
 	}
 }
 
+/* The frame sizes also carry the profile and level, see add_hevc_format(). */
+static void add_hevc_framesize(void)
+{
+	unsigned int i, src = MTK_MAX_DEC_CODECS_SUPPORT;
+
+	for (i = 0; i < MTK_MAX_DEC_CODECS_SUPPORT; i++) {
+		if (mtk_vdec_framesizes[i].fourcc == V4L2_PIX_FMT_H265) {
+			src = i;
+		} else if (mtk_vdec_framesizes[i].fourcc == 0) {
+			if (src < MTK_MAX_DEC_CODECS_SUPPORT) {
+				mtk_vdec_framesizes[i] = mtk_vdec_framesizes[src];
+				mtk_vdec_framesizes[i].fourcc = V4L2_PIX_FMT_HEVC;
+			}
+			break;
+		}
+	}
+}
+
 static void get_supported_framesizes(struct mtk_vcodec_ctx *ctx)
 {
 	unsigned int i;
@@ -351,6 +369,7 @@ static void get_supported_framesizes(struct mtk_vcodec_ctx *ctx)
 				ctx->id);
 			return;
 		}
+		add_hevc_framesize();
 
 		for (i = 0; i < MTK_MAX_DEC_CODECS_SUPPORT; i++) {
 			if (mtk_vdec_framesizes[i].fourcc != 0) {
