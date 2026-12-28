@@ -3484,6 +3484,15 @@ GED_ERROR ged_kpi_hint_frame_info(
 	if (out == NULL)
 		return GED_ERROR_FAIL;
 
+	/* No frame has been tracked yet, or its owner is gone */
+	if (main_head == NULL) {
+		out->mainHead_fps_v = 0;
+		out->mainHead_fps_gpu = 0;
+		out->mainHead_BQ_ID = 0;
+		out->eError = GED_ERROR_FAIL;
+		return GED_ERROR_FAIL;
+	}
+
 	out->eError = GED_OK;
 	out->mainHead_fps_v = main_head->target_fps_v;
 	out->mainHead_fps_gpu = main_head->t_gpu_fps;
