@@ -3382,16 +3382,13 @@ EXPORT_SYMBOL(mt_gpufreq_get_power_table_num);
  */
 static int __gpufreq_init_opp_table(struct platform_device *pdev)
 {
-	unsigned int segment_id = 0;
 	int i = 0, j = 0;
 	int ret = GPUFREQ_SUCCESS;
 
 	/* init working OPP range */
-	segment_id = g_gpu.segment_id;
-	if ((segment_id == MT6789_SEGMENT) || g_max_freq_off_load)
+	/* MT6789 has the same 1.1 GHz sign-off point and AVS fuses as MT6789T */
+	if (g_max_freq_off_load)
 		g_gpu.segment_upbound = 7;
-	else if (segment_id == MT6789T_SEGMENT)
-		g_gpu.segment_upbound = 0;
 	else
 		g_gpu.segment_upbound = 0;
 	g_gpu.segment_lowbound = SIGNED_OPP_GPU_NUM - 1;
