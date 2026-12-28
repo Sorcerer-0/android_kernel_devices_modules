@@ -44,6 +44,7 @@ int pe50_get_log_level(void)
 #define PE50_VBATOVP_RATIO	110
 #define PE50_IBATOCP_RATIO	110
 #define PE50_ITAOCP_RATIO	110
+#define PE50_EXPIRED_PWR_RATIO	70
 #define PE50_IBUSUCPF_RECHECK		250	/* mA */
 #define PE50_VBUS_CALI_THRESHOLD	150	/* mV */
 #define PE50_CV_LOWER_BOUND_GAP		50	/* mV (stock 5.10: 0x32) */
@@ -376,7 +377,9 @@ static u32 pe50_get_ita_pwr_lmt_by_vta(struct pe50_algo_info *info, u32 vta)
 	if (!auth_data->pwr_lmt)
 		return data->ita_lmt;
 
-	ita_pwr_lmt = precise_div(auth_data->pdp * 1000000, vta);
+	ita_pwr_lmt = precise_div(auth_data->pdp * 10000 *
+				  (data->pwr_duration_expired ?
+				   PE50_EXPIRED_PWR_RATIO : 100), vta);
 	/* Round to nearest level */
 	if (auth_data->support_cc) {
 		ita_pwr_lmt /= auth_data->ita_step;
@@ -1320,6 +1323,7 @@ static inline void pe50_init_algo_data(struct pe50_algo_info *info)
 	data->notify = 0;
 	mutex_unlock(&data->notify_lock);
 	data->stime = ktime_get_boottime();
+	data->pwr_duration_expired = false;
 }
 
 static int pe50_earily_restart(struct pe50_algo_info *info)
@@ -3000,17 +3004,36 @@ static bool pe50_check_charging_time(struct pe50_algo_info *info,
 	etime = ktime_get_boottime();
 	time_diff = ktime_sub(etime, data->stime);
 	dtime = ktime_to_timespec64(time_diff);
-	/* RFC also enforces its original attachment deadline in the adapter. */
-	if (data->ta_auth_data.max_power_duration &&
-	    dtime.tv_sec >= data->ta_auth_data.max_power_duration) {
-		PE50_INFO("TA power duration expired\n");
-		return false;
-	}
 	if (dtime.tv_sec >= desc->chg_time_max) {
 		PE50_ERR("PE5.0 algo timeout(%d, %d)\n", (int)dtime.tv_sec,
 			 desc->chg_time_max);
 		return false;
 	}
+	return true;
+}
+
+/*
+ * The adapter only allows its full power for a limited time. Like the stock
+ * driver, continue with reduced power afterwards instead of stopping.
+ */
+static bool pe50_check_power_duration(struct pe50_algo_info *info,
+				      struct pe50_stop_info *sinfo)
+{
+	struct pe50_algo_data *data = info->data;
+	u32 duration = data->ta_auth_data.max_power_duration;
+	s64 elapsed;
+
+	if (!duration || data->pwr_duration_expired)
+		return true;
+	elapsed = ktime_divns(ktime_sub(ktime_get_boottime(), data->stime),
+			      NSEC_PER_SEC);
+	if (elapsed <= duration)
+		return true;
+	data->pwr_duration_expired = true;
+	data->ita_pwr_lmt = pe50_get_ita_pwr_lmt_by_vta(info,
+							data->vta_setting);
+	PE50_INFO("TA power duration %us expired, ita_pwr_lmt = %d\n",
+		  duration, data->ita_pwr_lmt);
 	return true;
 }
 
@@ -3496,6 +3519,7 @@ struct pe50_safety_check_fn_desc {
 
 static struct pe50_safety_check_fn_desc fn_descs[] = {
 	{pe50_check_charging_time, true},
+	{pe50_check_power_duration, true},
 	{pe50_check_ta_status, true},
 	{pe50_check_ta_ibusocp, true},
 	{pe50_check_dvchg_vbusovp, true},

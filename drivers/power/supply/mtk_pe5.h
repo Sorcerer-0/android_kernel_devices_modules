@@ -168,6 +168,7 @@ struct pe50_algo_data {
 	u32 r_total;
 	u32 ita_lmt;
 	u32 ita_pwr_lmt;
+	bool pwr_duration_expired;
 	u32 cv_lower_bound;
 	u32 err_retry_cnt;
 	u32 zcv;

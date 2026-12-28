@@ -9,7 +9,6 @@
 #include <linux/atomic.h>
 #include <linux/delay.h>
 #include <linux/i2c.h>
-#include <linux/jiffies.h>
 #include <linux/module.h>
 #include <linux/of.h>
 #include <linux/phy/phy.h>
@@ -51,21 +50,15 @@ struct mtk_rfc {
 	struct notifier_block tcp_nb;
 	struct notifier_block psy_nb;
 	struct work_struct detach_work;
-	struct delayed_work limit_work;
 	/* Serializes complete operations, including write/readback and handshake. */
 	struct mutex lock;
 	atomic_t generation;
-	atomic_t cable_generation;
 	unsigned int session_generation;
-	unsigned int budget_generation;
 	bool suspended;
 	bool stopping;
 	bool routed;
 	bool authenticated;
 	bool charging;
-	bool budget_started;
-	bool exhausted;
-	unsigned long deadline;
 	u32 vmin, vmax, imin, imax;
 	u32 watts, duration;
 	u32 vstep, istep, igap, igap_cv;
@@ -138,8 +131,6 @@ static int rfc_ready(struct mtk_rfc *rfc)
 		return ret;
 	if (!rfc->authenticated)
 		return -EACCES;
-	if (rfc->exhausted || time_after_eq(jiffies, rfc->deadline))
-		return -ETIME;
 	return 0;
 }
 
@@ -296,7 +287,6 @@ static int rfc_release(struct mtk_rfc *rfc)
 
 	rfc->authenticated = false;
 	rfc->charging = false;
-	cancel_delayed_work(&rfc->limit_work);
 	if (!rfc->routed)
 		return 0;
 	/* i2c_trans(false) is only valid paired with true in rfc_transfer. */
@@ -436,16 +426,6 @@ static int rfc_authentication(struct adapter_device *adapter,
 	if (ret)
 		goto out;
 	rfc->session_generation = atomic_read(&rfc->generation);
-	if (rfc->budget_generation != atomic_read(&rfc->cable_generation)) {
-		rfc->budget_generation = atomic_read(&rfc->cable_generation);
-		rfc->budget_started = false;
-		rfc->exhausted = false;
-	}
-	if (rfc->exhausted || (rfc->budget_started &&
-			      time_after_eq(jiffies, rfc->deadline))) {
-		ret = -ETIME;
-		goto out;
-	}
 	ret = rfc_handshake(rfc);
 	if (ret)
 		goto fail;
@@ -483,13 +463,7 @@ static int rfc_authentication(struct adapter_device *adapter,
 	if (ret)
 		goto fail;
 	rfc->authenticated = true;
-	if (!rfc->budget_started) {
-		rfc->deadline = jiffies + msecs_to_jiffies(rfc->duration * 1000);
-		rfc->budget_started = true;
-	}
 	rfc_auth_data(rfc, data);
-	mod_delayed_work(system_wq, &rfc->limit_work,
-			 time_after(rfc->deadline, jiffies) ? rfc->deadline - jiffies : 1);
 	dev_info(&rfc->client->dev,
 		 "RFC %.8s: %u-%u mV, %u-%u mA, %u W, %u s\n",
 		 manufacturer, rfc->vmin, rfc->vmax,
@@ -517,12 +491,9 @@ static int rfc_end(struct mtk_rfc *rfc, int ret)
 	 * Match stock 5.10 rfc_ta/pca_rfc_ta: do not tear down the RFC route
 	 * on transient I2C/CRC errors (-ENXIO, -EIO, -EBADMSG, etc.), which
 	 * would drop DP/DM to Hi-Z and kick the charger back to 5V.
-	 * Only release on disconnect, shutdown, suspend, or power-budget expiry.
+	 * Only release on disconnect, shutdown, or suspend.
 	 */
-	if (ret == -ENOTCONN || ret == -ESHUTDOWN || ret == -EHOSTDOWN ||
-	    ret == -ETIME) {
-		if (ret == -ETIME)
-			rfc->exhausted = true;
+	if (ret == -ENOTCONN || ret == -ESHUTDOWN || ret == -EHOSTDOWN) {
 		if (rfc->authenticated && !rfc_connected(rfc))
 			rfc_reset(rfc);
 		rfc_release(rfc);
@@ -681,27 +652,6 @@ static void rfc_detach_work(struct work_struct *work)
 		srcu_notifier_call_chain(&rfc->adapter->evt_nh, TA_DETACH, NULL);
 }
 
-static void rfc_limit_work(struct work_struct *work)
-{
-	struct mtk_rfc *rfc = container_of(to_delayed_work(work),
-					   struct mtk_rfc, limit_work);
-	bool notify = false;
-
-	mutex_lock(&rfc->lock);
-	__pm_stay_awake(rfc->ws);
-	if (rfc->authenticated && time_after_eq(jiffies, rfc->deadline)) {
-		rfc->exhausted = true;
-		notify = true;
-		if (!rfc_connected(rfc))
-			rfc_reset(rfc);
-		rfc_release(rfc);
-	}
-	__pm_relax(rfc->ws);
-	mutex_unlock(&rfc->lock);
-	if (notify)
-		srcu_notifier_call_chain(&rfc->adapter->evt_nh, TA_DETACH, NULL);
-}
-
 static void rfc_invalidate(struct mtk_rfc *rfc)
 {
 	atomic_inc(&rfc->generation);
@@ -715,8 +665,6 @@ static int rfc_tcp_notify(struct notifier_block *nb, unsigned long event, void *
 
 	switch (event) {
 	case TCP_NOTIFY_TYPEC_STATE:
-		if (notify->typec_state.new_state == TYPEC_UNATTACHED)
-			atomic_inc(&rfc->cable_generation);
 		rfc_invalidate(rfc);
 		break;
 	case TCP_NOTIFY_PD_STATE:
@@ -838,9 +786,7 @@ static int rfc_probe(struct i2c_client *client)
 	rfc->client = client;
 	mutex_init(&rfc->lock);
 	atomic_set(&rfc->generation, 0);
-	atomic_set(&rfc->cable_generation, 0);
 	INIT_WORK(&rfc->detach_work, rfc_detach_work);
-	INIT_DELAYED_WORK(&rfc->limit_work, rfc_limit_work);
 	i2c_set_clientdata(client, rfc);
 	ret = rfc_parse_dt(rfc, &name);
 	if (ret)
@@ -898,7 +844,6 @@ unregister_adapter:
 	__pm_relax(rfc->ws);
 	mutex_unlock(&rfc->lock);
 	cancel_work_sync(&rfc->detach_work);
-	cancel_delayed_work_sync(&rfc->limit_work);
 	adapter_device_unregister(rfc->adapter);
 unregister_ws:
 	wakeup_source_unregister(rfc->ws);
@@ -929,7 +874,6 @@ static void rfc_remove(struct i2c_client *client)
 	power_supply_unreg_notifier(&rfc->psy_nb);
 	unregister_tcp_dev_notifier(rfc->tcpc, &rfc->tcp_nb, TCP_NOTIFY_TYPE_ALL);
 	cancel_work_sync(&rfc->detach_work);
-	cancel_delayed_work_sync(&rfc->limit_work);
 	adapter_device_unregister(rfc->adapter);
 	wakeup_source_unregister(rfc->ws);
 	rfc_put_dependencies(rfc);
