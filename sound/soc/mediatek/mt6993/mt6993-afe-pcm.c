@@ -892,7 +892,7 @@ static struct snd_soc_dai_driver mt6993_memif_dai_driver[] = {
 static int mt6993_irq_cnt1_get(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -904,7 +904,7 @@ static int mt6993_irq_cnt1_get(struct snd_kcontrol *kcontrol,
 static int mt6993_irq_cnt1_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_PRIMARY_MEMIF;
@@ -942,7 +942,7 @@ static int mt6993_irq_cnt1_set(struct snd_kcontrol *kcontrol,
 static int mt6993_irq_cnt2_get(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -954,7 +954,7 @@ static int mt6993_irq_cnt2_get(struct snd_kcontrol *kcontrol,
 static int mt6993_irq_cnt2_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_RECORD_MEMIF;
@@ -992,7 +992,7 @@ static int mt6993_irq_cnt2_set(struct snd_kcontrol *kcontrol,
 static int mt6993_deep_irq_cnt_get(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1003,7 +1003,7 @@ static int mt6993_deep_irq_cnt_get(struct snd_kcontrol *kcontrol,
 static int mt6993_deep_irq_cnt_set(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_DEEP_MEMIF;
@@ -1041,7 +1041,7 @@ static int mt6993_deep_irq_cnt_set(struct snd_kcontrol *kcontrol,
 static int mt6993_voip_rx_irq_cnt_get(struct snd_kcontrol *kcontrol,
 				      struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1052,7 +1052,7 @@ static int mt6993_voip_rx_irq_cnt_get(struct snd_kcontrol *kcontrol,
 static int mt6993_voip_rx_irq_cnt_set(struct snd_kcontrol *kcontrol,
 				      struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_VOIP_MEMIF;
@@ -1090,7 +1090,7 @@ static int mt6993_voip_rx_irq_cnt_set(struct snd_kcontrol *kcontrol,
 static int mt6993_deep_scene_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1101,7 +1101,7 @@ static int mt6993_deep_scene_get(struct snd_kcontrol *kcontrol,
 static int mt6993_deep_scene_set(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_DEEP_MEMIF;
@@ -1120,7 +1120,7 @@ static int mt6993_deep_scene_set(struct snd_kcontrol *kcontrol,
 static int mt6993_fast_scene_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1131,7 +1131,7 @@ static int mt6993_fast_scene_get(struct snd_kcontrol *kcontrol,
 static int mt6993_fast_scene_set(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_FAST_MEMIF;
@@ -1150,7 +1150,7 @@ static int mt6993_fast_scene_set(struct snd_kcontrol *kcontrol,
 static int mt6993_primary_scene_get(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1161,7 +1161,7 @@ static int mt6993_primary_scene_get(struct snd_kcontrol *kcontrol,
 static int mt6993_primary_scene_set(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_PRIMARY_MEMIF;
@@ -1180,7 +1180,7 @@ static int mt6993_primary_scene_set(struct snd_kcontrol *kcontrol,
 static int mt6993_voip_scene_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1191,7 +1191,7 @@ static int mt6993_voip_scene_get(struct snd_kcontrol *kcontrol,
 static int mt6993_voip_scene_set(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_VOIP_MEMIF;
@@ -1210,7 +1210,7 @@ static int mt6993_voip_scene_set(struct snd_kcontrol *kcontrol,
 static int mt6993_record_xrun_assert_get(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int xrun_assert = afe_priv->xrun_assert[MT6993_RECORD_MEMIF];
@@ -1222,7 +1222,7 @@ static int mt6993_record_xrun_assert_get(struct snd_kcontrol *kcontrol,
 static int mt6993_record_xrun_assert_set(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int xrun_assert = ucontrol->value.integer.value[0];
@@ -1236,7 +1236,7 @@ static int mt6993_record_xrun_assert_set(struct snd_kcontrol *kcontrol,
 static int mt6993_echo_ref_xrun_assert_get(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int xrun_assert = afe_priv->xrun_assert[MT6993_ECHO_REF_MEMIF];
@@ -1248,7 +1248,7 @@ static int mt6993_echo_ref_xrun_assert_get(struct snd_kcontrol *kcontrol,
 static int mt6993_echo_ref_xrun_assert_set(struct snd_kcontrol *kcontrol,
 		struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int xrun_assert = ucontrol->value.integer.value[0];
@@ -1262,7 +1262,7 @@ static int mt6993_echo_ref_xrun_assert_set(struct snd_kcontrol *kcontrol,
 static int mt6993_sram_size_get(struct snd_kcontrol *kcontrol,
 				struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mtk_audio_sram *sram = afe->sram;
 
@@ -1276,7 +1276,7 @@ static int mt6993_sram_size_get(struct snd_kcontrol *kcontrol,
 static int mt6993_vow_barge_in_irq_id_get(struct snd_kcontrol *kcontrol,
 					  struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int memif_num = MT6993_BARGE_IN_MEMIF;
 	struct mtk_base_afe_memif *memif = &afe->memif[memif_num];
@@ -1291,7 +1291,7 @@ static int mt6993_vow_barge_in_irq_id_get(struct snd_kcontrol *kcontrol,
 static int mt6993_adsp_ref_mem_get(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mtk_base_afe_memif *memif;
 	int memif_num = get_dsp_task_attr(AUDIO_TASK_CAPTURE_UL1_ID,
@@ -1308,7 +1308,7 @@ static int mt6993_adsp_ref_mem_get(struct snd_kcontrol *kcontrol,
 static int mt6993_adsp_ref_mem_set(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mtk_base_afe_memif *memif;
 	int memif_num = get_dsp_task_attr(AUDIO_TASK_CAPTURE_UL1_ID,
@@ -1325,7 +1325,7 @@ static int mt6993_adsp_ref_mem_set(struct snd_kcontrol *kcontrol,
 static int mt6993_adsp_mem_get(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mtk_base_afe_memif *memif;
 	int memif_num = -1;
@@ -1395,7 +1395,7 @@ static int mt6993_adsp_mem_get(struct snd_kcontrol *kcontrol,
 static int mt6993_adsp_mem_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mtk_base_afe_memif *memif;
 	int dl_memif_num = -1;
@@ -1516,7 +1516,7 @@ static int mt6993_adsp_mem_set(struct snd_kcontrol *kcontrol,
 static int mt6993_mmap_dl_scene_get(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1527,7 +1527,7 @@ static int mt6993_mmap_dl_scene_get(struct snd_kcontrol *kcontrol,
 static int mt6993_mmap_dl_scene_set(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_MMAP_DL_MEMIF;
@@ -1555,7 +1555,7 @@ static int mt6993_mmap_dl_scene_set(struct snd_kcontrol *kcontrol,
 static int mt6993_mmap_ul_scene_get(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1566,7 +1566,7 @@ static int mt6993_mmap_ul_scene_get(struct snd_kcontrol *kcontrol,
 static int mt6993_mmap_ul_scene_set(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 	int memif_num = MT6993_MMAP_UL_MEMIF;
@@ -1601,7 +1601,7 @@ static int mt6993_mmap_ion_get(struct snd_kcontrol *kcontrol,
 static int mt6993_mmap_ion_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 
 	dev_info(afe->dev, "%s() successfully start\n", __func__);
@@ -1612,7 +1612,7 @@ static int mt6993_mmap_ion_set(struct snd_kcontrol *kcontrol,
 static int mt6993_dl_mmap_fd_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int memif_num = MT6993_MMAP_DL_MEMIF;
 	struct mtk_base_afe_memif *memif = &afe->memif[memif_num];
@@ -1633,7 +1633,7 @@ static int mt6993_dl_mmap_fd_set(struct snd_kcontrol *kcontrol,
 static int mt6993_ul_mmap_fd_get(struct snd_kcontrol *kcontrol,
 				 struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int memif_num = MT6993_MMAP_UL_MEMIF;
 	struct mtk_base_afe_memif *memif = &afe->memif[memif_num];
@@ -1661,7 +1661,7 @@ static int mt6993_set_sram_mode(struct device *dev,
 static int mt6993_use_dram_only_get(struct snd_kcontrol *kcontrol,
 				struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int i;
 
@@ -1674,7 +1674,7 @@ static int mt6993_use_dram_only_get(struct snd_kcontrol *kcontrol,
 static int mt6993_sram_mode_set(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int rc = 0;
 
@@ -1743,7 +1743,7 @@ unsigned int virtio_id_memif_index_mapping[MT6993_MEMIF_NUM] = {
 static int mt6993_passthrough_shm_set(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct virtio_passthrough_shm_msg *shm =
 			(struct virtio_passthrough_shm_msg *)ucontrol->value.bytes.data;
@@ -1803,7 +1803,7 @@ static int mt6993_passthrough_shm_set(struct snd_kcontrol *kcontrol,
 static int record_miso1_en_get(struct snd_kcontrol *kcontrol,
 			   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1816,7 +1816,7 @@ static int record_miso1_en_get(struct snd_kcontrol *kcontrol,
 static int record_miso1_en_set(struct snd_kcontrol *kcontrol,
 			   struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	struct mt6993_afe_private *afe_priv = afe->platform_priv;
 
@@ -1837,7 +1837,7 @@ static int mt6993_audio_vip_get(struct snd_kcontrol *kcontrol,
 static int mt6993_audio_vip_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int pid = ucontrol->value.integer.value[0];
 
@@ -1860,7 +1860,7 @@ static int mt6993_binderthread_vip_get(struct snd_kcontrol *kcontrol,
 static int mt6993_binderthread_vip_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int pid = ucontrol->value.integer.value[0];
 
@@ -1928,7 +1928,7 @@ static int mt6993_swcodec_vip_set(struct snd_kcontrol *kcontrol,
 {
 	static pid_t PidMediaSWCodec = -1;
 	char name[20] = "oid.aac.encoder";
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 	int enable = ucontrol->value.integer.value[0];
 
@@ -1954,7 +1954,7 @@ static int mt6993_mmap_clean_get(struct snd_kcontrol *kcontrol,
 static int mt6993_mmap_clean_set(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
 {
-	struct snd_soc_component *cmpnt = snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_component *cmpnt = snd_kcontrol_chip(kcontrol);
 	struct mtk_base_afe *afe = snd_soc_component_get_drvdata(cmpnt);
 
 	mtk_clean_mmap_dl_buffer(afe->dev);

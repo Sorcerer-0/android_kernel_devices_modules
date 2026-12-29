@@ -103,7 +103,7 @@ static void update_volume_throttle(const char *volume_name_l,
 		dev_info(card->dev, "Cannot find kcontrol %s\n", volume_name_l);
 		return;
 	}
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 	if (!component) {
 		dev_info(card->dev, "Cannot find component for kcontrol %s\n", volume_name_l);
 		return;
@@ -125,7 +125,7 @@ static void update_volume_throttle(const char *volume_name_l,
 		dev_info(card->dev, "Cannot find kcontrol %s\n", volume_name_r);
 		return;
 	}
-	component = snd_soc_kcontrol_component(kcontrol);
+	component = snd_kcontrol_chip(kcontrol);
 	if (!component) {
 		dev_info(card->dev, "Cannot find component for kcontrol %s\n", volume_name_r);
 		return;
