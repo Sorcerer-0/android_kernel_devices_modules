@@ -1842,7 +1842,7 @@ static int flashlight_probe(struct platform_device *pdev)
 	flash_cdev->max_state = FLASHLIGHT_COOLER_MAX_STATE;
 	flash_cdev->target_state = 0;
 
-	flash_cdev->cdev = thermal_of_cooling_device_register(pdev->dev.of_node,
+	flash_cdev->cdev = thermal_of_cooling_device_register(pdev->dev.of_node, 0,
 			flash_cdev->name, flash_cdev, &flashlight_cooling_ops);
 	if (IS_ERR(flash_cdev->cdev))
 		pr_info("register thermal failed\n");

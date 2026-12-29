@@ -7111,7 +7111,7 @@ static int mtk_charger_probe(struct platform_device *pdev)
 	/* Register typec connecter ntc thermal zone cooling device */
 	if (info->typecotp_charger && !info->mmi.factory_mode) {
 		info->typec_otp_max_state = TYPEC_OTP_STATE_NUM - 1;
-		info->tcd = thermal_of_cooling_device_register(dev_of_node(&pdev->dev),
+		info->tcd = thermal_of_cooling_device_register(dev_of_node(&pdev->dev), 0,
 			"typec_otp", info, &mmi_typec_otp_tcd_ops);
 		pr_info("%s Register typec connecter ntc thermal zone cooling device %s\n",
 			__func__, (!IS_ERR_OR_NULL(info->tcd))? "Success": "Failed");

@@ -148,7 +148,7 @@ static int wifi_cooling_probe(struct platform_device *pdev)
 	wifi_cdev->throttle = of_device_get_match_data(dev);
 	wifi_cdev->dev = dev;
 
-	cdev = thermal_of_cooling_device_register(dev->of_node, wifi_cdev->name,
+	cdev = thermal_of_cooling_device_register(dev->of_node, 0, wifi_cdev->name,
 			wifi_cdev, &wifi_cooling_ops);
 	if (IS_ERR(cdev))
 		return -EINVAL;
