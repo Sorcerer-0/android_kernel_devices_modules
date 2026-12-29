@@ -2819,7 +2819,7 @@ static unsigned int mtk_hdmi_update_sink_csp_depth(
 	struct drm_hdmi_info *hdmi_info = &disp_info->hdmi;
 	unsigned int prop_value = 0;
 
-	if (disp_info->color_formats & DRM_COLOR_FORMAT_RGB444) {
+	if (disp_info->color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_RGB444)) {
 		prop_value |= RGB444_8bit;
 		if (disp_info->edid_hdmi_rgb444_dc_modes & DRM_EDID_HDMI_DC_30)
 			prop_value |= RGB444_10bit;
@@ -2937,7 +2937,7 @@ int mtk_hdmi_update_hdmi_info_property(struct mtk_hdmi *hdmi)
 	unsigned int sink_colorimetry;
 
 	sink_colorimetry = _HdmiSinkAvCap.ui4_sink_colorimetry;
-	if (disp_info->color_formats & DRM_COLOR_FORMAT_RGB444)
+	if (disp_info->color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_RGB444))
 		sink_colorimetry |= SINK_RGB;
 	else
 		sink_colorimetry = sink_colorimetry & ~SINK_RGB;
