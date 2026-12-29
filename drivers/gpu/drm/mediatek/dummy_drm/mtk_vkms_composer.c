@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0+
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -185,7 +186,7 @@ static int compose_active_planes(void **vaddr_out,
 	if (!*vaddr_out) {
 		*vaddr_out = kzalloc(gem_obj->size, GFP_KERNEL);
 		if (!*vaddr_out) {
-			DRM_ERROR("Cannot allocate memory for output frame.");
+			pr_err("Cannot allocate memory for output frame.");
 			return -ENOMEM;
 		}
 	}
@@ -319,7 +320,7 @@ int vkms_verify_crc_source(struct drm_crtc *crtc, const char *src_name,
 	bool enabled;
 
 	if (vkms_crc_parse_source(src_name, &enabled) < 0) {
-		DRM_DEBUG_DRIVER("unknown source %s\n", src_name);
+		drm_dbg_driver(NULL, "unknown source %s\n", src_name);
 		return -EINVAL;
 	}
 

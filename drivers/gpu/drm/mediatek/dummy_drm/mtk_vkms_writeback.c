@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0+
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -40,13 +41,13 @@ static int vkms_wb_encoder_atomic_check(struct drm_encoder *encoder,
 
 	fb = conn_state->writeback_job->fb;
 	if (fb->width != mode->hdisplay || fb->height != mode->vdisplay) {
-		DRM_DEBUG_KMS("Invalid framebuffer size %ux%u\n",
+		drm_dbg_kms(NULL, "Invalid framebuffer size %ux%u\n",
 			      fb->width, fb->height);
 		return -EINVAL;
 	}
 
 	if (fb->format->format != vkms_wb_formats[0]) {
-		DRM_DEBUG_KMS("Invalid pixel format %p4cc\n",
+		drm_dbg_kms(NULL, "Invalid pixel format %p4cc\n",
 			      &fb->format->format);
 		return -EINVAL;
 	}
@@ -81,7 +82,7 @@ static int vkms_wb_prepare_job(struct drm_writeback_connector *wb_connector,
 
 	ret = drm_gem_fb_vmap(job->fb, vkmsjob->map, vkmsjob->data);
 	if (ret) {
-		DRM_ERROR("vmap failed: %d\n", ret);
+		pr_err("vmap failed: %d\n", ret);
 		goto err_kfree;
 	}
 

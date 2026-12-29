@@ -172,7 +172,7 @@ static int mtk_lvds_bridge_attach(struct drm_bridge *bridge)
 	int ret;
 
 	if (!bridge->encoder) {
-		DRM_ERROR("Parent encoder object not found");
+		pr_err("Parent encoder object not found");
 		return -ENODEV;
 	}
 
@@ -181,7 +181,7 @@ static int mtk_lvds_bridge_attach(struct drm_bridge *bridge)
 				 &mtk_lvds_connector_funcs,
 				 DRM_MODE_CONNECTOR_LVDS);
 	if (ret) {
-		DRM_ERROR("Failed to initialize connector with drm\n");
+		pr_err("Failed to initialize connector with drm\n");
 		return ret;
 	}
 	drm_connector_helper_add(&lvds->connector,
@@ -204,10 +204,10 @@ static void mtk_lvds_bridge_disable(struct drm_bridge *bridge)
 
 	ret = pm_runtime_put_sync(lvds->dev);
 	if (ret < 0)
-		DRM_ERROR("Failed to disable power domain: %d\n", ret);
+		pr_err("Failed to disable power domain: %d\n", ret);
 
 	if (drm_panel_disable(lvds->panel)) {
-		DRM_ERROR("failed to disable panel\n");
+		pr_err("failed to disable panel\n");
 		return;
 	}
 
@@ -226,7 +226,7 @@ static void mtk_lvds_bridge_post_disable(struct drm_bridge *bridge)
 		return;
 
 	if (drm_panel_unprepare(lvds->panel)) {
-		DRM_ERROR("failed to unprepare panel\n");
+		pr_err("failed to unprepare panel\n");
 		return;
 	}
 
@@ -263,7 +263,7 @@ static void mtk_lvds_pre_enable(struct drm_bridge *bridge)
 		return;
 
 	if (drm_panel_prepare(lvds->panel)) {
-		DRM_ERROR("failed to prepare panel\n");
+		pr_err("failed to prepare panel\n");
 		return;
 	}
 
@@ -280,7 +280,7 @@ static void mtk_lvds_bridge_enable(struct drm_bridge *bridge)
 
 	ret = pm_runtime_get_sync(lvds->dev);
 	if (ret < 0)
-		DRM_ERROR("Failed to enable power domain: %d\n", ret);
+		pr_err("Failed to enable power domain: %d\n", ret);
 
 	ret = clk_prepare_enable(lvds->lvdsdpi_sel);
 	if (ret) {
@@ -315,7 +315,7 @@ static void mtk_lvds_bridge_enable(struct drm_bridge *bridge)
 	writel(0x102ce4, lvds->regs + LVDS_CTRL02);
 
 	if (drm_panel_enable(lvds->panel)) {
-		DRM_ERROR("failed to enable panel\n");
+		pr_err("failed to enable panel\n");
 		phy_power_off(lvds->phy);
 		clk_disable_unprepare(lvds->clkts_clk_gate);
 		clk_disable_unprepare(lvds->pix_clk_gate);

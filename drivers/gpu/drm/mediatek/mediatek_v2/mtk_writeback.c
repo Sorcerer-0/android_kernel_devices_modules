@@ -132,7 +132,7 @@ int mtk_wb_set_possible_crtcs(struct drm_device *drm_dev,
 	*possible_crtcs = possible_crtc;
 
 	if (*possible_crtcs == 0) {
-		DRM_INFO("Failed to set wb possible_crtcs\n");
+		pr_info("Failed to set wb possible_crtcs\n");
 		return -1;
 	}
 

@@ -3800,7 +3800,7 @@ static s32 mtk_dsi_wait_for_irq_done(struct mtk_dsi *dsi, u32 irq_flag,
 	ret = wait_event_interruptible_timeout(
 		dsi->irq_wait_queue, dsi->irq_data & irq_flag, jiffies);
 	if (ret == 0) {
-		DRM_WARN("Wait DSI IRQ(0x%08x) Timeout\n", irq_flag);
+		pr_warn("Wait DSI IRQ(0x%08x) Timeout\n", irq_flag);
 
 		mtk_dsi_enable(dsi);
 		mtk_dsi_reset_engine(dsi);
@@ -7068,7 +7068,7 @@ static int mtk_drm_attach_bridge(struct drm_bridge *bridge,
 	bridge->encoder = encoder;
 	ret = drm_bridge_attach(encoder, bridge, NULL, DRM_BRIDGE_ATTACH_NO_CONNECTOR);
 	if (ret) {
-		DRM_ERROR("Failed to attach bridge to drm\n");
+		pr_err("Failed to attach bridge to drm\n");
 		//encoder->bridge = NULL;
 		bridge->encoder = NULL;
 	}
@@ -7172,7 +7172,7 @@ static int mtk_dsi_create_connector(struct drm_device *drm, struct mtk_dsi *dsi)
 	ret = drm_connector_init(drm, &dsi->conn, &mtk_dsi_connector_funcs,
 				 DRM_MODE_CONNECTOR_DSI);
 	if (ret) {
-		DRM_ERROR("Failed to connector init to drm\n");
+		pr_err("Failed to connector init to drm\n");
 		return ret;
 	}
 
@@ -7196,7 +7196,7 @@ static int mtk_dsi_create_conn_enc(struct drm_device *drm, struct mtk_dsi *dsi)
 	ret = drm_encoder_init(drm, &dsi->encoder, &mtk_dsi_encoder_funcs,
 			       DRM_MODE_ENCODER_DSI, NULL);
 	if (ret) {
-		DRM_ERROR("Failed to encoder init to drm\n");
+		pr_err("Failed to encoder init to drm\n");
 		return ret;
 	}
 	drm_encoder_helper_add(&dsi->encoder, &mtk_dsi_encoder_helper_funcs);
@@ -8617,7 +8617,7 @@ static int mtk_dsi_host_attach(struct mipi_dsi_host *host,
 	if (slave) {
 		slave_dsi = dev_get_drvdata(slave);
 		if (!slave_dsi) {
-			DRM_DEV_ERROR(dsi->dev, "could not get slaves data\n");
+			dev_err(dsi->dev, "could not get slaves data\n");
 			return -ENODEV;
 		}
 
@@ -10970,7 +10970,7 @@ static ssize_t _mtk_dsi_host_transfer(struct mtk_dsi *dsi,
 		return 0;
 
 	if (!msg->rx_buf) {
-		DRM_ERROR("dsi receive buffer size may be NULL\n");
+		pr_err("dsi receive buffer size may be NULL\n");
 		return -EINVAL;
 	}
 
@@ -16132,7 +16132,7 @@ static int mtk_dsi_bind(struct device *dev, struct device *master, void *data)
 
 	ret = mtk_dsi_create_conn_enc(drm, dsi);
 	if (ret) {
-		DRM_ERROR("Encoder create failed with %d\n", ret);
+		pr_err("Encoder create failed with %d\n", ret);
 		goto err_unregister;
 	}
 

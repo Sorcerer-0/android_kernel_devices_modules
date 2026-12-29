@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2022 MediaTek Inc.
@@ -591,7 +592,7 @@ mtk_drm_framebuffer_init(struct drm_device *dev,
 
 	ret = drm_framebuffer_init(dev, &mtk_fb->base, &mtk_drm_fb_funcs);
 	if (ret) {
-		DRM_ERROR("failed to initialize framebuffer\n");
+		pr_err("failed to initialize framebuffer\n");
 		kfree(mtk_fb);
 		return ERR_PTR(ret);
 	}
@@ -629,11 +630,11 @@ mtk_drm_mode_fb_create(struct drm_device *dev, struct drm_file *file,
 
 	//TO-DO: should need remove "!mtk_gem->sec"
 	if (gem->size < size && !mtk_gem->sec) {
-		DRM_ERROR("%s:%d, size:(%ld,%d), sec:%d\n",
+		pr_err("%s:%d, size:(%ld,%d), sec:%d\n",
 			__func__, __LINE__,
 			gem->size, size,
 			mtk_gem->sec);
-		DRM_ERROR("w:%d, h:%d, bpp:(%d,%d), pitch:%d, offset:%d\n",
+		pr_err("w:%d, h:%d, bpp:(%d,%d), pitch:%d, offset:%d\n",
 			width, height,
 			cmd->pixel_format, bpp,
 			cmd->pitches[0],
@@ -716,7 +717,7 @@ struct sg_table *mtk_gem_prime_get_sg_table(struct drm_gem_object *obj)
 				    mtk_gem->dma_addr, obj->size,
 				    mtk_gem->dma_attrs);
 	if (ret) {
-		DRM_ERROR("failed to allocate sgt, %d\n", ret);
+		pr_err("failed to allocate sgt, %d\n", ret);
 		kfree(sgt);
 		return ERR_PTR(ret);
 	}
@@ -920,7 +921,7 @@ int mtk_drm_gem_dumb_map_offset(struct drm_file *file_priv,
 		goto out;
 
 	*offset = drm_vma_node_offset_addr(&obj->vma_node);
-	DRM_DEBUG_KMS("offset = 0x%llx\n", *offset);
+	drm_dbg_kms(NULL, "offset = 0x%llx\n", *offset);
 
 out:
 drm_gem_object_put(obj);

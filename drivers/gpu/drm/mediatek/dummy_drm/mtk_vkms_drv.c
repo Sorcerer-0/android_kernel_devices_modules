@@ -236,13 +236,13 @@ static int vkms_create(struct vkms_config *config)
 					   DMA_BIT_MASK(32));
 
 	if (ret) {
-		DRM_ERROR("Could not initialize DMA support\n");
+		pr_err("Could not initialize DMA support\n");
 		goto out_devres;
 	}
 
 	ret = drm_vblank_init(&vkms_dev->drm, 1);
 	if (ret) {
-		DRM_ERROR("Failed to vblank\n");
+		pr_err("Failed to vblank\n");
 		goto out_devres;
 	}
 
@@ -292,7 +292,7 @@ static void vkms_destroy(struct vkms_config *config)
 	struct platform_device *pdev;
 
 	if (!config->dev) {
-		DRM_INFO("vkms_device is NULL.\n");
+		pr_info("vkms_device is NULL.\n");
 		return;
 	}
 

@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0+
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -31,7 +32,7 @@ static enum hrtimer_restart vkms_vblank_simulate(struct hrtimer *timer)
 	spin_lock(&output->lock);
 	ret = drm_crtc_handle_vblank(crtc);
 	if (!ret)
-		DRM_ERROR("vkms failure on handling vblank");
+		pr_err("vkms failure on handling vblank");
 
 	state = output->composer_state;
 	spin_unlock(&output->lock);
@@ -46,9 +47,9 @@ static enum hrtimer_restart vkms_vblank_simulate(struct hrtimer *timer)
 		if (!state->crc_pending)
 			state->frame_start = frame;
 		else {
-			DRM_DEBUG_DRIVER("crc worker falling behind, frame_start: %llu\n",
+			drm_dbg_driver(NULL, "crc worker falling behind, frame_start: %llu\n",
 					 state->frame_start);
-			DRM_DEBUG_DRIVER("crc worker falling behind, frame_end: %llu\n", frame);
+			drm_dbg_driver(NULL, "crc worker falling behind, frame_end: %llu\n", frame);
 		}
 		state->frame_end = frame;
 		state->crc_pending = true;
@@ -56,7 +57,7 @@ static enum hrtimer_restart vkms_vblank_simulate(struct hrtimer *timer)
 
 		ret = queue_work(output->composer_workq, &state->composer_work);
 		if (!ret)
-			DRM_DEBUG_DRIVER("Composer worker already queued\n");
+			drm_dbg_driver(NULL, "Composer worker already queued\n");
 	}
 
 	dma_fence_end_signalling(fence_cookie);
@@ -373,7 +374,7 @@ int vkms_crtc_init(struct drm_device *dev, struct drm_crtc *crtc,
 	ret = drm_crtc_init_with_planes(dev, crtc, primary, cursor,
 					&vkms_crtc_funcs, NULL);
 	if (ret) {
-		DRM_ERROR("Failed to init CRTC\n");
+		pr_err("Failed to init CRTC\n");
 		return ret;
 	}
 

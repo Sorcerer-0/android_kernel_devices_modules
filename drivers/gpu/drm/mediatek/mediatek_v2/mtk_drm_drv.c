@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -13413,7 +13414,7 @@ OUT:
 	mtk_drm_suspend_release_fence(dev);
 #endif
 
-	DRM_DEBUG_DRIVER("%s\n", __func__);
+	drm_dbg_driver(NULL, "%s\n", __func__);
 	return 0;
 }
 
@@ -13440,7 +13441,7 @@ static int mtk_drm_sys_resume(struct device *dev)
 
 	private->suspend_state = NULL;
 
-	DRM_DEBUG_DRIVER("%s\n", __func__);
+	drm_dbg_driver(NULL, "%s\n", __func__);
 	return 0;
 }
 #endif

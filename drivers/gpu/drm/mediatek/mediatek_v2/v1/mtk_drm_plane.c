@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -339,7 +340,7 @@ static int mtk_plane_atomic_check(struct drm_plane *plane,
 		return 0;
 
 	if (!mtk_fb_get_gem_obj(fb) && fb->format->format != DRM_FORMAT_C8) {
-		DRM_DEBUG_KMS("buffer is null\n");
+		drm_dbg_kms(NULL, "buffer is null\n");
 		return -EFAULT;
 	}
 
@@ -824,7 +825,7 @@ int mtk_plane_init(struct drm_device *dev, struct mtk_drm_plane *plane,
 				       ARRAY_SIZE(formats), NULL,
 				       type, NULL);
 	if (err) {
-		DRM_ERROR("%s:%d failed to initialize plane\n", __func__,
+		pr_err("%s:%d failed to initialize plane\n", __func__,
 			  __LINE__);
 		return err;
 	}
@@ -833,7 +834,7 @@ int mtk_plane_init(struct drm_device *dev, struct mtk_drm_plane *plane,
 
 	err = drm_plane_create_alpha_property(&plane->base);
 	if (err) {
-		DRM_ERROR("%s:%d Create alpha property failed\n", __func__,
+		pr_err("%s:%d Create alpha property failed\n", __func__,
 				__LINE__);
 		return err;
 	}
@@ -843,7 +844,7 @@ int mtk_plane_init(struct drm_device *dev, struct mtk_drm_plane *plane,
 				BIT(DRM_MODE_BLEND_PREMULTI) |
 				BIT(DRM_MODE_BLEND_COVERAGE));
 	if (err) {
-		DRM_ERROR("%s:%d, Create blend property failed!\n",
+		pr_err("%s:%d, Create blend property failed!\n",
 			__func__, __LINE__);
 		return err;
 	}

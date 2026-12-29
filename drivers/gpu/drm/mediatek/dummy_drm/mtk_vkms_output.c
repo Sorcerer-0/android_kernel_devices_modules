@@ -103,7 +103,7 @@ int vkms_output_init(struct vkms_device *vkmsdev, int index)
 	ret = drm_connector_init(dev, connector, &vkms_connector_funcs,
 				 DRM_MODE_CONNECTOR_DSI);
 	if (ret) {
-		DRM_ERROR("Failed to init connector\n");
+		pr_err("Failed to init connector\n");
 		goto err_connector;
 	}
 
@@ -112,21 +112,21 @@ int vkms_output_init(struct vkms_device *vkmsdev, int index)
 
 	ret = drm_simple_encoder_init(dev, encoder, DRM_MODE_ENCODER_VIRTUAL);
 	if (ret) {
-		DRM_ERROR("Failed to init encoder\n");
+		pr_err("Failed to init encoder\n");
 		goto err_encoder;
 	}
 	encoder->possible_crtcs = 1;
 
 	ret = drm_connector_attach_encoder(connector, encoder);
 	if (ret) {
-		DRM_ERROR("Failed to attach connector to encoder\n");
+		pr_err("Failed to attach connector to encoder\n");
 		goto err_attach;
 	}
 
 	//if (vkmsdev->config->writeback) {
 		//writeback = vkms_enable_writeback_connector(vkmsdev);
 		//if (writeback)
-			//DRM_ERROR("Failed to init writeback connector\n");
+			//pr_err("Failed to init writeback connector\n");
 	//}
 
 	drm_mode_config_reset(dev);

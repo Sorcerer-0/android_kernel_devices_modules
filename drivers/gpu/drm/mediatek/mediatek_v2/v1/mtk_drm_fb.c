@@ -139,7 +139,7 @@ mtk_drm_framebuffer_init(struct drm_device *dev,
 
 	ret = drm_framebuffer_init(dev, &mtk_fb->base, &mtk_drm_fb_funcs);
 	if (ret) {
-		DRM_ERROR("failed to initialize framebuffer\n");
+		pr_err("failed to initialize framebuffer\n");
 		kfree(mtk_fb);
 		return ERR_PTR(ret);
 	}
@@ -230,11 +230,11 @@ mtk_drm_mode_fb_create(struct drm_device *dev, struct drm_file *file,
 
 	//TO-DO: should need remove "!mtk_gem->sec"
 	if (gem->size < size && !mtk_gem->sec) {
-		DRM_ERROR("%s:%d, size:(%ld,%d), sec:%d\n",
+		pr_err("%s:%d, size:(%ld,%d), sec:%d\n",
 			__func__, __LINE__,
 			gem->size, size,
 			mtk_gem->sec);
-		DRM_ERROR("w:%d, h:%d, bpp:(%d,%d), pitch:%d, offset:%d\n",
+		pr_err("w:%d, h:%d, bpp:(%d,%d), pitch:%d, offset:%d\n",
 			width, height,
 			cmd->pixel_format, bpp,
 			cmd->pitches[0],

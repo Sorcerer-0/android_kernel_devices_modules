@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -252,7 +253,7 @@ struct mtk_drm_gem_obj *mtk_drm_gem_create(struct drm_device *dev, size_t size,
 	if (alloc_kmap)
 		mtk_gem->kvaddr = mtk_gem->cookie;
 
-	DRM_DEBUG_DRIVER("cookie = %p dma_addr = %pad size = %zu\n",
+	drm_dbg_driver(NULL, "cookie = %p dma_addr = %pad size = %zu\n",
 			 mtk_gem->cookie, &mtk_gem->dma_addr, mtk_gem->size);
 
 	return mtk_gem;
@@ -404,7 +405,7 @@ int mtk_drm_gem_dumb_map_offset(struct drm_file *file_priv,
 		goto out;
 
 	*offset = drm_vma_node_offset_addr(&obj->vma_node);
-	DRM_DEBUG_KMS("offset = 0x%llx\n", *offset);
+	drm_dbg_kms(NULL, "offset = 0x%llx\n", *offset);
 
 out:
 	drm_gem_object_put(obj);

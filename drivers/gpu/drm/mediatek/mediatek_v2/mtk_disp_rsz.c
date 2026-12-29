@@ -304,7 +304,7 @@ int mtk_rsz_calc_tile_params(u32 frm_in_len, u32 frm_out_len, bool tile_mode,
 		step = (UNIT * (frm_in_len - 1) + (frm_out_len - 2)) /
 			(frm_out_len - 1);
 	else {
-		DRM_ERROR("%s:%d Division by zero\n", __func__, __LINE__);
+		pr_err("%s:%d Division by zero\n", __func__, __LINE__);
 		return -1;
 	}
 

@@ -247,7 +247,7 @@ void dptx_shutdown(void)
 	else
 		ret = pm_runtime_put_sync(g_mtk_dp->dev);
 	if (ret < 0)
-		DRM_ERROR("Failed to disable power domain: %d\n", ret);
+		pr_err("Failed to disable power domain: %d\n", ret);
 }
 
 void mtk_dp_set_delay(bool enable, unsigned int mode, unsigned int delay_time)
@@ -1673,7 +1673,7 @@ void mdrv_DPTx_put_device(void)
 		else
 			pm_ret = pm_runtime_put_sync(g_mtk_dp->dev);
 		if (pm_ret < 0)
-			DRM_ERROR("Failed to disable power domain: %d\n", pm_ret);
+			pr_err("Failed to disable power domain: %d\n", pm_ret);
 		else
 			DPTXMSG("%s successfully disable power domain\n", __func__);
 	} else

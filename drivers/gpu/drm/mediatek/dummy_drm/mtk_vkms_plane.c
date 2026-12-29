@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0+
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -35,7 +36,7 @@ vkms_plane_duplicate_state(struct drm_plane *plane)
 
 	composer = kzalloc(sizeof(*composer), GFP_KERNEL);
 	if (!composer) {
-		DRM_DEBUG_KMS("Couldn't allocate composer\n");
+		drm_dbg_kms(NULL, "Couldn't allocate composer\n");
 		kfree(vkms_state);
 		return NULL;
 	}
@@ -79,7 +80,7 @@ static void vkms_plane_reset(struct drm_plane *plane)
 
 	vkms_state = kzalloc(sizeof(*vkms_state), GFP_KERNEL);
 	if (!vkms_state) {
-		DRM_ERROR("Cannot allocate vkms_plane_state\n");
+		pr_err("Cannot allocate vkms_plane_state\n");
 		return;
 	}
 

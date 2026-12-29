@@ -19271,7 +19271,7 @@ static void mtk_drm_crtc_atomic_begin(struct drm_crtc *crtc,
 			(unsigned long)mtk_crtc->event,
 			(unsigned long)mtk_crtc_state->base.event);
 	if (mtk_crtc->event && mtk_crtc_state->base.event)
-		DRM_ERROR("new event while there is still a pending event\n");
+		pr_err("new event while there is still a pending event\n");
 
 	comp = mtk_ddp_comp_request_output(mtk_crtc);
 	if (mtk_drm_helper_get_opt(priv->helper_opt, MTK_DRM_OPT_SPHRT)) {
@@ -23106,7 +23106,7 @@ static void mtk_crtc_init_gce_obj(struct drm_device *drm_dev,
 
 	/* Load CRTC GCE client */
 	for (i = 0; i < CLIENT_TYPE_MAX; i++) {
-		DRM_INFO("%s(), %s, %d", __func__,
+		pr_info("%s(), %s, %d", __func__,
 			 crtc_gce_client_str[i],
 			 drm_crtc_index(&mtk_crtc->base));
 		len = snprintf(buf, sizeof(buf), "%s%d", crtc_gce_client_str[i],

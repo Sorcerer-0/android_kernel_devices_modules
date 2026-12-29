@@ -438,7 +438,7 @@ static int mtk_dpi_set_display_mode(struct mtk_dpi *dpi,
 	unsigned int factor;
 
 	if (!dpi) {
-		DRM_ERROR("invalid argument\n");
+		pr_err("invalid argument\n");
 		return -EINVAL;
 	}
 
@@ -556,7 +556,7 @@ static void mtk_dpi_encoder_disable(struct drm_encoder *encoder)
 
 	ret = pm_runtime_put_sync(dpi->dev);
 	if (ret < 0)
-		DRM_ERROR("Failed to disable power domain: %d\n", ret);
+		pr_err("Failed to disable power domain: %d\n", ret);
 
 	mtk_dpi_power_off(dpi, DPI_POWER_ENABLE);
 }
@@ -568,7 +568,7 @@ static void mtk_dpi_encoder_enable(struct drm_encoder *encoder)
 
 	ret = pm_runtime_get_sync(dpi->dev);
 	if (ret < 0)
-		DRM_ERROR("Failed to enable power domain: %d\n", ret);
+		pr_err("Failed to enable power domain: %d\n", ret);
 
 	mtk_dpi_power_on(dpi, DPI_POWER_ENABLE);
 	mtk_dpi_set_display_mode(dpi, &dpi->mode);

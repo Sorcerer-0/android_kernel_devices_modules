@@ -1,3 +1,4 @@
+#include <drm/drm_print.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2021 MediaTek Inc.
@@ -416,7 +417,7 @@ static int mtk_fbdev_probe(struct drm_fb_helper *helper,
 			       sizes->surface_width, sizes->surface_height);
 #endif
 
-	DRM_DEBUG_KMS("FB [%ux%u]-%u size=%zd\n", fb->width,
+	drm_dbg_kms(NULL, "FB [%ux%u]-%u size=%zd\n", fb->width,
 		      fb->height, fb->format->depth, size);
 
 	info->skip_vt_switch = true;

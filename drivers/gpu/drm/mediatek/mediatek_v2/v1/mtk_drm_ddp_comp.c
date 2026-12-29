@@ -1928,7 +1928,7 @@ unsigned int mtk_drm_find_possible_crtc_by_comp(struct drm_device *drm,
 	}
 #endif
 	else {
-		DRM_INFO("Failed to find comp in ddp table\n");
+		pr_info("Failed to find comp in ddp table\n");
 		ret = 0;
 	}
 
