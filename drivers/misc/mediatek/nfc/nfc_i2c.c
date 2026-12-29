@@ -12,6 +12,7 @@
 #include <linux/uaccess.h>
 
 #define PN553_MAX_FRAME 512
+#define PN553_WAKE_TRIES	5
 #define PN553_SET_PWR _IOW(0xe9, 1, __u32)
 #define PN553_SET_PWR64 _IOW(0xe9, 1, __u64)
 
@@ -102,6 +103,7 @@ static ssize_t pn553_write(struct file *file, const char __user *buf, size_t siz
 {
 	struct pn553 *chip = file->private_data;
 	u8 frame[PN553_MAX_FRAME];
+	int i, ret;
 
 	if (!size)
 		return 0;
@@ -112,7 +114,14 @@ static ssize_t pn553_write(struct file *file, const char __user *buf, size_t siz
 	guard(mutex)(&chip->io_lock);
 	if (!chip->client)
 		return -ENODEV;
-	return i2c_master_send(chip->client, frame, size);
+	/* The chip does not acknowledge while it wakes up from standby. */
+	for (i = 0; i < PN553_WAKE_TRIES; i++) {
+		ret = i2c_master_send(chip->client, frame, size);
+		if (ret != -ENXIO && ret != -EREMOTEIO)
+			break;
+		usleep_range(5000, 6000);
+	}
+	return ret;
 }
 
 static long pn553_ioctl(struct file *file, unsigned int cmd, unsigned long mode)
