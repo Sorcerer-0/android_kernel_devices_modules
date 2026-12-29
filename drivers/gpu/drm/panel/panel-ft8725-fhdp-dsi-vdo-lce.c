@@ -361,13 +361,13 @@ static void lcm_panel_init(struct lcm *ctx)
 		return;
 	}
 
-	gpiod_set_value(ctx->reset_gpio, 0);
+	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
 	mdelay(5);
-	gpiod_set_value(ctx->reset_gpio, 1);
+	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
 	mdelay(5);
-	gpiod_set_value(ctx->reset_gpio, 0);
+	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
 	mdelay(5);
-	gpiod_set_value(ctx->reset_gpio, 1);
+	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
 	mdelay(10);
 	devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 
@@ -408,7 +408,7 @@ static int lcm_unprepare(struct drm_panel *panel)
 			       __func__, PTR_ERR(ctx->bias_neg));
 			return PTR_ERR(ctx->bias_neg);
 		}
-		gpiod_set_value(ctx->bias_neg, 0);
+		gpiod_set_value_cansleep(ctx->bias_neg, 0);
 		devm_gpiod_put(ctx->dev, ctx->bias_neg);
 		mdelay(5);
 
@@ -418,7 +418,7 @@ static int lcm_unprepare(struct drm_panel *panel)
 			       __func__, PTR_ERR(ctx->bias_pos));
 			return PTR_ERR(ctx->bias_pos);
 		}
-		gpiod_set_value(ctx->bias_pos, 0);
+		gpiod_set_value_cansleep(ctx->bias_pos, 0);
 		devm_gpiod_put(ctx->dev, ctx->bias_pos);
 		tran_is_lcm_poweroff = true;
 	}
@@ -443,7 +443,7 @@ static int lcm_prepare(struct drm_panel *panel)
 		if (IS_ERR(ctx->reset_gpio))
 			pr_err("[error]%s: cannot get reset_gpio %ld\n",
 			       __func__, PTR_ERR(ctx->reset_gpio));
-		gpiod_set_value(ctx->reset_gpio, 0);
+		gpiod_set_value_cansleep(ctx->reset_gpio, 0);
 		mdelay(5);
 		devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 		ctx->bias_pos = devm_gpiod_get_index(ctx->dev, "bias", 0, GPIOD_OUT_HIGH);
@@ -452,7 +452,7 @@ static int lcm_prepare(struct drm_panel *panel)
 			       __func__, PTR_ERR(ctx->bias_pos));
 			return PTR_ERR(ctx->bias_pos);
 		}
-		gpiod_set_value(ctx->bias_pos, 1);
+		gpiod_set_value_cansleep(ctx->bias_pos, 1);
 		devm_gpiod_put(ctx->dev, ctx->bias_pos);
 		udelay(200);
 
@@ -466,7 +466,7 @@ static int lcm_prepare(struct drm_panel *panel)
 			       __func__, PTR_ERR(ctx->bias_neg));
 			return PTR_ERR(ctx->bias_neg);
 		}
-		gpiod_set_value(ctx->bias_neg, 1);
+		gpiod_set_value_cansleep(ctx->bias_neg, 1);
 		devm_gpiod_put(ctx->dev, ctx->bias_neg);
 		tran_is_lcm_poweroff = false;
 	}
@@ -707,7 +707,7 @@ static int panel_ext_reset(struct drm_panel *panel, int on)
 		       __func__, PTR_ERR(ctx->reset_gpio));
 		return PTR_ERR(ctx->reset_gpio);
 	}
-	gpiod_set_value(ctx->reset_gpio, on);
+	gpiod_set_value_cansleep(ctx->reset_gpio, on);
 	devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 	return 0;
 }
@@ -893,7 +893,7 @@ static void lcm_shutdown(struct mipi_dsi_device *dsi)
 		if (IS_ERR(ctx->reset_gpio))
 			pr_err("[error]%s: cannot get reset_gpio %ld\n",
 			       __func__, PTR_ERR(ctx->reset_gpio));
-		gpiod_set_value(ctx->reset_gpio, 0);
+		gpiod_set_value_cansleep(ctx->reset_gpio, 0);
 		devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 		mdelay(2);
 
@@ -901,7 +901,7 @@ static void lcm_shutdown(struct mipi_dsi_device *dsi)
 		if (IS_ERR(ctx->bias_neg))
 			pr_err("[error]%s: cannot get bias_neg %ld\n",
 			       __func__, PTR_ERR(ctx->bias_neg));
-		gpiod_set_value(ctx->bias_neg, 0);
+		gpiod_set_value_cansleep(ctx->bias_neg, 0);
 		devm_gpiod_put(ctx->dev, ctx->bias_neg);
 		mdelay(5);
 
@@ -909,7 +909,7 @@ static void lcm_shutdown(struct mipi_dsi_device *dsi)
 		if (IS_ERR(ctx->bias_pos))
 			pr_err("[error]%s: cannot get bias_pos %ld\n",
 			       __func__, PTR_ERR(ctx->bias_pos));
-		gpiod_set_value(ctx->bias_pos, 0);
+		gpiod_set_value_cansleep(ctx->bias_pos, 0);
 		devm_gpiod_put(ctx->dev, ctx->bias_pos);
 		tran_is_lcm_poweroff = true;
 	}
