@@ -2417,3 +2417,5 @@ module_exit(accdet_soc_exit);
 /* Module information */
 MODULE_DESCRIPTION("MT6789 ALSA SoC accdet driver");
 MODULE_LICENSE("GPL v2");
+
+MODULE_IMPORT_NS("IIO_CONSUMER");

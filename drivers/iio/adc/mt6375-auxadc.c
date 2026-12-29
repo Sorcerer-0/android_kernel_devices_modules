@@ -1345,3 +1345,5 @@ module_platform_driver(mt6375_auxadc_driver);
 MODULE_AUTHOR("ChiYuan Huang <cy_huang@richtek.com>");
 MODULE_DESCRIPTION("MT6375/MT6379/MT6720 AUXADC Driver");
 MODULE_LICENSE("GPL");
+
+MODULE_IMPORT_NS("IIO_CONSUMER");

@@ -141,3 +141,5 @@ int ccci_auxadc_init(void)
 MODULE_AUTHOR("ccci");
 MODULE_DESCRIPTION("ccci auxadc driver");
 MODULE_LICENSE("GPL");
+
+MODULE_IMPORT_NS("IIO_CONSUMER");
