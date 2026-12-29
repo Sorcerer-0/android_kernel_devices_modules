@@ -4,6 +4,7 @@
  */
 
 #include <linux/kernel.h>
+#include <linux/hex.h>
 #include <linux/memblock.h>
 #include <linux/memory.h>
 #include <linux/workqueue.h>
