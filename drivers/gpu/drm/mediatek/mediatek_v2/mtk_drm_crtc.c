@@ -10018,7 +10018,7 @@ static void mtk_crtc_update_hrt_qos(struct drm_crtc *crtc,
 }
 
 static void mtk_drm_ovl_bw_monitor_ratio_prework(struct drm_crtc *crtc,
-		struct drm_atomic_state *atomic_state)
+		struct drm_atomic_commit *atomic_state)
 {
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 	struct drm_crtc_state *old_crtc_state =
@@ -10106,7 +10106,7 @@ static void mtk_drm_ovl_bw_monitor_ratio_prework(struct drm_crtc *crtc,
 }
 
 static void mtk_drm_ovl_bw_monitor_ratio_get(struct drm_crtc *crtc,
-		struct drm_atomic_state *atomic_state)
+		struct drm_atomic_commit *atomic_state)
 {
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 	struct mtk_crtc_state *mtk_crtc_state = to_mtk_crtc_state(crtc->state);
@@ -11010,7 +11010,7 @@ int mtk_bwm_get_weight(int weight, unsigned int peak)
 }
 
 void mtk_bwm_calc_hrt_bw(struct drm_crtc *crtc,
-	struct drm_atomic_state *state)
+	struct drm_atomic_commit *state)
 {
 	struct drm_plane *plane;
 	struct mtk_drm_crtc *mtk_crtc = NULL;
@@ -11510,7 +11510,7 @@ static void ddp_cmdq_cb(struct cmdq_cb_data data)
 {
 	struct mtk_cmdq_cb_data *cb_data = data.data;
 	struct drm_crtc_state *crtc_state = cb_data->state;
-	struct drm_atomic_state *atomic_state = crtc_state->state;
+	struct drm_atomic_commit *atomic_state = crtc_state->state;
 	struct drm_crtc *crtc = crtc_state->crtc;
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 	struct mtk_drm_private *priv = NULL;
@@ -11773,7 +11773,7 @@ static void ddp_cmdq_cb(struct cmdq_cb_data data)
 		mtk_crtc->pending_needs_vblank = false;
 	}
 
-	drm_atomic_state_put(atomic_state);
+	drm_atomic_commit_put(atomic_state);
 
 	if (mtk_crtc->wb_enable == true) {
 		mtk_crtc->wb_enable = false;
@@ -11852,7 +11852,7 @@ static int mtk_drm_signal_fence_worker_kthread(void *data)
 static void ddp_cmdq_cb_blocking(struct mtk_cmdq_cb_data *cb_data)
 {
 	struct drm_crtc_state *crtc_state = cb_data->state;
-	struct drm_atomic_state *atomic_state = crtc_state->state;
+	struct drm_atomic_commit *atomic_state = crtc_state->state;
 	struct drm_crtc *crtc = crtc_state->crtc;
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 	struct mtk_drm_private *private;
@@ -11908,7 +11908,7 @@ static void ddp_cmdq_cb_blocking(struct mtk_cmdq_cb_data *cb_data)
 		mtk_crtc->pending_needs_vblank = false;
 	}
 
-	drm_atomic_state_put(atomic_state);
+	drm_atomic_commit_put(atomic_state);
 
 	if (mtk_crtc->wb_enable == true) {
 		mtk_crtc->wb_enable = false;
@@ -16519,7 +16519,7 @@ static void mtk_drm_crtc_fix_conn_mode(struct drm_crtc *crtc, struct drm_display
 }
 
 static void mtk_drm_crtc_update_interface(struct drm_crtc *crtc,
-	struct drm_atomic_state *state)
+	struct drm_atomic_commit *state)
 {
 	int i, j, k;
 	struct mtk_drm_crtc *mtk_crtc;
@@ -16599,7 +16599,7 @@ static void mtk_drm_crtc_update_interface(struct drm_crtc *crtc,
 }
 
 void mtk_drm_crtc_atomic_resume(struct drm_crtc *crtc,
-				struct drm_atomic_state *atomic_state)
+				struct drm_atomic_commit *atomic_state)
 {
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 	unsigned int index = drm_crtc_index(crtc);
@@ -19182,7 +19182,7 @@ static void mtk_drm_check_plane_for_se(struct drm_crtc *crtc)
 #endif
 
 static void mtk_drm_crtc_atomic_begin(struct drm_crtc *crtc,
-				      struct drm_atomic_state *atomic_state)
+				      struct drm_atomic_commit *atomic_state)
 {
 	struct mtk_crtc_state *mtk_crtc_state = to_mtk_crtc_state(crtc->state);
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
@@ -20784,11 +20784,11 @@ int mtk_crtc_gce_flush(struct drm_crtc *crtc, void *gce_cb,
 	if (mtk_crtc_gec_flush_check(crtc) < 0)	{
 		if (cb_data) {
 			struct drm_crtc_state *crtc_state;
-			struct drm_atomic_state *atomic_state;
+			struct drm_atomic_commit *atomic_state;
 
 			crtc_state = ((struct mtk_cmdq_cb_data *)cb_data)->state;
 			atomic_state = crtc_state->state;
-			drm_atomic_state_put(atomic_state);
+			drm_atomic_commit_put(atomic_state);
 		}
 		DDPPR_ERR("flush check failed\n");
 		mtk_crtc_release_cmdq_pkt(mtk_crtc->gce_obj.pkt_info);
@@ -22271,7 +22271,7 @@ void mtk_drm_crtc_backup_ovl_status(struct drm_crtc *crtc, struct cmdq_pkt *cmdq
 }
 
 static void mtk_drm_crtc_atomic_flush(struct drm_crtc *crtc,
-				      struct drm_atomic_state *atomic_state)
+				      struct drm_atomic_commit *atomic_state)
 {
 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
 	struct mtk_drm_private *priv = crtc->dev->dev_private;
@@ -22480,7 +22480,7 @@ static void mtk_drm_crtc_atomic_flush(struct drm_crtc *crtc,
 		cb_data->pres_fence_idx = mtk_crtc_state->prop_val[CRTC_PROP_PRES_FENCE_IDX];
 
 	/* This refcnt would be release in ddp_cmdq_cb */
-	drm_atomic_state_get(old_crtc_state->state);
+	drm_atomic_commit_get(old_crtc_state->state);
 	mtk_drm_crtc_lfr_update(crtc, cmdq_handle);
 	/*vdo ltpo*/
 	mtk_drm_crtc_vdo_ltpo_update(crtc, cmdq_handle);
