@@ -618,7 +618,7 @@ static irqreturn_t hl7138_irq_handler(int irq, void *data)
 {
 	struct hl7138_chip *chip = data;
 
-	queue_work(system_wq, &chip->state_work);
+	queue_work(system_percpu_wq, &chip->state_work);
 	return IRQ_HANDLED;
 }
 
