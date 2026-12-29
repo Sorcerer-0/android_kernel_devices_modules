@@ -3097,6 +3097,41 @@ static void m2mops_vdec_job_abort(void *priv)
 	ctx->state = MTK_STATE_STOP;
 }
 
+/*
+ * Bitmap of the capture buffers that the driver still uses. User space can put
+ * a different dma-buf in a slot only when the bit of that slot is clear.
+ */
+static u64 mtk_vdec_get_output_slot_map(struct mtk_vcodec_ctx *ctx)
+{
+	struct mtk_video_dec_buf *buf;
+	struct vb2_queue *q;
+	struct vb2_buffer *vb;
+	unsigned int i;
+	u64 map = 0;
+
+	if (!ctx->m2m_ctx)
+		return 0;
+
+	q = v4l2_m2m_get_dst_vq(ctx->m2m_ctx);
+
+	/* q_mutex keeps the buffers allocated, buf_lock protects their state */
+	mutex_lock(&ctx->q_mutex);
+	mutex_lock(&ctx->buf_lock);
+	for (i = 0; i < min_t(unsigned int, q->max_num_buffers, 64); i++) {
+		vb = vb2_get_buffer(q, i);
+		if (!vb)
+			continue;
+		buf = container_of(to_vb2_v4l2_buffer(vb),
+				   struct mtk_video_dec_buf, vb);
+		if (buf->used || buf->queued_in_v4l2)
+			map |= BIT_ULL(i);
+	}
+	mutex_unlock(&ctx->buf_lock);
+	mutex_unlock(&ctx->q_mutex);
+
+	return map;
+}
+
 static int mtk_vdec_g_v_ctrl(struct v4l2_ctrl *ctrl)
 {
 	struct mtk_vcodec_ctx *ctx = ctrl_to_ctx(ctrl);
@@ -3176,6 +3211,9 @@ static int mtk_vdec_g_v_ctrl(struct v4l2_ctrl *ctrl)
 	case V4L2_CID_MPEG_MTK_GET_VCP_PROP:
 		mtk_vcodec_get_log(
 			ctx, ctx->dev, ctrl->p_new.p_char, MTK_VCODEC_LOG_INDEX_PROP, NULL);
+		break;
+	case V4L2_CID_MPEG_MTK_DEC_OUTPUT_SLOT_MAP:
+		*ctrl->p_new.p_s64 = mtk_vdec_get_output_slot_map(ctx);
 		break;
 	default:
 		ret = -EINVAL;
@@ -3545,6 +3583,18 @@ int mtk_vcodec_dec_ctrls_setup(struct mtk_vcodec_ctx *ctx)
 	cfg.name = "Get Video VCP Property";
 	cfg.min = 0;
 	cfg.max = LOG_PROPERTY_SIZE;
+	cfg.step = 1;
+	cfg.def = 0;
+	cfg.ops = ops;
+	mtk_vcodec_dec_custom_ctrls_check(handler, &cfg, NULL);
+
+	memset(&cfg, 0, sizeof(cfg));
+	cfg.id = V4L2_CID_MPEG_MTK_DEC_OUTPUT_SLOT_MAP;
+	cfg.type = V4L2_CTRL_TYPE_INTEGER64;
+	cfg.flags = V4L2_CTRL_FLAG_READ_ONLY | V4L2_CTRL_FLAG_VOLATILE;
+	cfg.name = "Video output slot map";
+	cfg.min = S64_MIN;
+	cfg.max = S64_MAX;
 	cfg.step = 1;
 	cfg.def = 0;
 	cfg.ops = ops;

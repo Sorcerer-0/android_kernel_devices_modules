@@ -913,5 +913,9 @@ static inline struct mtk_vcodec_ctx *ctrl_to_ctx(struct v4l2_ctrl *ctrl)
 #define V4L2_CID_MPEG_MTK_GET_VCP_PROP \
 	(V4L2_CID_MPEG_MTK_BASE+64)
 
+/* Same ID as V4L2_CID_MTK_VIDEO_DEC_OUTPUT_SLOT_MAP in the new driver */
+#define V4L2_CID_MPEG_MTK_DEC_OUTPUT_SLOT_MAP \
+	(V4L2_CID_MPEG_MTK_BASE+0x100+30)
+
 
 #endif /* _MTK_VCODEC_DRV_H_ */
