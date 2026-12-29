@@ -31,7 +31,7 @@ ccflags-y += -idirafter $(KS)/drivers/pinctrl \
              -DCONFIG_MTK_DVFSRC=1 \
              -Wno-unused-function -Wno-unused-variable -Wno-implicit-fallthrough
 
-subdir-ccflags-y := $(ccflags-y)
+subdir-ccflags-y := $(ccflags-y) -include $(DM)/include/x6837_string_compat.h
 NOSTDINC_FLAGS += -I$(DM)/include -I$(KS)/drivers/pinctrl
 
 # 1. MT6789 Clocks
