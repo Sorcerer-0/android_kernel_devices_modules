@@ -33,6 +33,7 @@
 
 #if IS_ENABLED(CONFIG_OF_RESERVED_MEM)
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #define PICACHU_MEM_RESERVED_KEY "mediatek,PICACHU"
 int has_reserved_memory;
 #endif
@@ -540,7 +541,7 @@ static int __init picachu_reserve_mem_of_init(struct reserved_mem *rmem)
 
 	return 0;
 }
-RESERVEDMEM_OF_DECLARE(picachu_reservedmem,
+X6837_RESERVEDMEM_OF_DECLARE(picachu_reservedmem,
 	PICACHU_MEM_RESERVED_KEY,
 	picachu_reserve_mem_of_init);
 

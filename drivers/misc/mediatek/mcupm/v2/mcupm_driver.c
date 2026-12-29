@@ -19,6 +19,7 @@
 
 #if IS_ENABLED(CONFIG_OF_RESERVED_MEM)
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #define MCUPM_MEM_RESERVED_KEY "mediatek,reserve-memory-mcupm_share"
 bool has_reserved_memory;
 bool skip_logger;
@@ -362,7 +363,7 @@ static int __init mcupm_reserve_mem_of_init(struct reserved_mem *rmem)
 #endif
 	return 0;
 }
-RESERVEDMEM_OF_DECLARE(mcupm_reservedmem, MCUPM_MEM_RESERVED_KEY,
+X6837_RESERVEDMEM_OF_DECLARE(mcupm_reservedmem, MCUPM_MEM_RESERVED_KEY,
 	mcupm_reserve_mem_of_init);
 
 static int mcupm_reserve_memory_init(void)

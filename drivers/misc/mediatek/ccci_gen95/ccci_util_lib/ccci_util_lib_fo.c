@@ -30,6 +30,7 @@
 #endif
 #ifdef CONFIG_OF_RESERVED_MEM
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #endif
 
 #include <asm/setup.h>
@@ -1686,13 +1687,13 @@ int ccci_reserve_mem_of_init(struct reserved_mem *rmem)
 	return 0;
 }
 
-RESERVEDMEM_OF_DECLARE(ccci_reserve_mem_md1_init,
+X6837_RESERVEDMEM_OF_DECLARE(ccci_reserve_mem_md1_init,
 	CCCI_MD1_MEM_RESERVED_KEY, ccci_reserve_mem_of_init);
-RESERVEDMEM_OF_DECLARE(ccci_reserve_mem_md2_init,
+X6837_RESERVEDMEM_OF_DECLARE(ccci_reserve_mem_md2_init,
 	CCCI_MD2_MEM_RESERVED_KEY, ccci_reserve_mem_of_init);
-RESERVEDMEM_OF_DECLARE(ccci_reserve_mem_md3_init,
+X6837_RESERVEDMEM_OF_DECLARE(ccci_reserve_mem_md3_init,
 	CCCI_MD3_MEM_RESERVED_KEY, ccci_reserve_mem_of_init);
-RESERVEDMEM_OF_DECLARE(ccci_reserve_smem_md1md3_init,
+X6837_RESERVEDMEM_OF_DECLARE(ccci_reserve_smem_md1md3_init,
 	CCCI_MD1MD3_SMEM_RESERVED_KEY, ccci_reserve_mem_of_init);
 #endif
 

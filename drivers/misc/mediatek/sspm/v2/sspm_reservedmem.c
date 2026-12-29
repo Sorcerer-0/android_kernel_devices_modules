@@ -35,6 +35,7 @@
 
 #ifdef CONFIG_OF_RESERVED_MEM
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 
 #define SSPM_MEM_RESERVED_KEY "mediatek,reserve-memory-sspm_share"
 #endif
@@ -81,7 +82,7 @@ static int __init sspm_reserve_mem_of_init(struct reserved_mem *rmem)
 
 	return 0;
 }
-RESERVEDMEM_OF_DECLARE(sspm_reservedmem, SSPM_MEM_RESERVED_KEY,
+X6837_RESERVEDMEM_OF_DECLARE(sspm_reservedmem, SSPM_MEM_RESERVED_KEY,
 	sspm_reserve_mem_of_init);
 #endif
 

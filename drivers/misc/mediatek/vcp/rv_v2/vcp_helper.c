@@ -57,6 +57,7 @@
 
 #if IS_ENABLED(CONFIG_OF_RESERVED_MEM)
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #include <linux/dma-heap.h>
 #include <uapi/linux/dma-heap.h>
 #include <linux/dma-buf.h>
@@ -1907,7 +1908,7 @@ int vcp_reserve_mem_of_init(struct reserved_mem *rmem)
 	return 0;
 }
 
-RESERVEDMEM_OF_DECLARE(vcp_reserve_mem_init
+X6837_RESERVEDMEM_OF_DECLARE(vcp_reserve_mem_init
 			, VCP_MEM_RESERVED_KEY, vcp_reserve_mem_of_init);
 #endif  // VCP_RESERVED_MEM && defined(CONFIG_OF_RESERVED_MEM)
 

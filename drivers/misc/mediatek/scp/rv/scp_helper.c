@@ -45,6 +45,7 @@
 
 #ifdef CONFIG_OF_RESERVED_MEM
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #include "scp_reservedmem_define.h"
 #endif
 
@@ -1655,7 +1656,7 @@ int scp_reserve_mem_of_init(struct reserved_mem *rmem)
 	return 0;
 }
 
-RESERVEDMEM_OF_DECLARE(scp_reserve_mem_init
+X6837_RESERVEDMEM_OF_DECLARE(scp_reserve_mem_init
 			, SCP_MEM_RESERVED_KEY, scp_reserve_mem_of_init);
 #endif  // SCP_RESERVED_MEM && defined(CONFIG_OF_RESERVED_MEM)
 

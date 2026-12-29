@@ -22,6 +22,7 @@
 #include <linux/pm_runtime.h>
 #include <mboot_params.h>
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #include <linux/vmalloc.h>
 
 #include "gpueb_helper.h"
@@ -43,7 +44,7 @@ int gpueb_reserve_mem_of_init(struct reserved_mem *rmem)
 
 	return 0;
 }
-RESERVEDMEM_OF_DECLARE(gpueb_reserve_mem_init,
+X6837_RESERVEDMEM_OF_DECLARE(gpueb_reserve_mem_init,
 		GPUEB_MEM_RESERVED_KEY, gpueb_reserve_mem_of_init);
 
 phys_addr_t gpueb_get_reserve_mem_phys(unsigned int id)

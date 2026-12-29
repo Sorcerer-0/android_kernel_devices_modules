@@ -10,6 +10,7 @@
 #include <linux/of_fdt.h>
 #include <linux/of_address.h>
 #include <linux/of_reserved_mem.h>
+#include <x6837_reserved_mem_compat.h>
 #include <linux/printk.h>
 #include <linux/cma.h>
 #include <linux/debugfs.h>
@@ -205,7 +206,7 @@ static int __init dedicate_svp_memory(struct reserved_mem *rmem)
 
 	return 0;
 }
-RESERVEDMEM_OF_DECLARE(svp_memory, "mediatek,memory-svp", dedicate_svp_memory);
+X6837_RESERVEDMEM_OF_DECLARE(svp_memory, "mediatek,memory-svp", dedicate_svp_memory);
 
 static u64 dt_mem_read(int s, const __be32 **cellp)
 {
