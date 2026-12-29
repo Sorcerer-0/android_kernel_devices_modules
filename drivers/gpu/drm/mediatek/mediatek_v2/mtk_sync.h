@@ -115,15 +115,12 @@ void mtk_sync_timeline_inc(struct sync_timeline *obj, u32 value, ktime_t time);
  */
 int mtk_sync_fence_create(struct sync_timeline *obj, struct fence_data *data);
 /**
- * mtk_sync_fence_create() - create a fence
- * @obj:    sync_timeline obj
- * @data:   fence struct with its name and the number a sync point bears
- * @resv: the struct of reservation object for dam-fence
+ * mtk_sync_share_fence_create() - attach a display read fence
+ * @obj: sync timeline
+ * @data: sequence value and name of the point to create
+ * @resv: reservation object, locked by the caller
  *
- * The mtk_sync_fence_create() function creates a new sync point with
- * @data->value,
- * and assign the sync point to a newly created fence named @data->name.
- * A file descriptor binded with the fence is stored in @data->fence.
+ * Attaches an implicit read dependency to @resv. No file descriptor is created.
  */
 int mtk_sync_share_fence_create(struct sync_timeline *obj,
 	struct fence_data *data,

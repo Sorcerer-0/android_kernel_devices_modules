@@ -349,11 +349,10 @@ int mtk_sync_share_fence_create(struct sync_timeline *obj,
 	}
 
 	err = dma_resv_reserve_fences(resv, 1);
+	if (!err)
+		dma_resv_add_fence(resv, &pt->base, DMA_RESV_USAGE_READ);
 	dma_fence_put(&pt->base);
-	if (unlikely(err))
-		return err;
-
-	return 0;
+	return err;
 }
 EXPORT_SYMBOL_GPL(mtk_sync_share_fence_create);
 
