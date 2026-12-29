@@ -914,7 +914,7 @@ static int mt6375_auxadc_add_irq_chip(struct mt6375_priv *priv)
 	priv->irq_chip.irq_disable = auxadc_irq_disable;
 	priv->irq_chip.irq_enable = auxadc_irq_enable;
 
-	priv->domain = irq_domain_add_linear(priv->dev->of_node, NUM_IRQ_REG * 8,
+	priv->domain = irq_domain_create_linear(of_fwnode_handle(priv->dev->of_node), NUM_IRQ_REG * 8,
 					     &auxadc_domain_ops, priv);
 	if (!priv->domain) {
 		dev_info(priv->dev, "%s, Failed to create IRQ domain\n", __func__);

@@ -248,7 +248,7 @@ static int mt6379_init_irq_chip(struct mt6379_data *data)
 		evt_offs += map->rg_num;
 	}
 
-	data->irq_domain = irq_domain_add_linear(dev->of_node, MT6379_MAX_IRQ_REG * 8,
+	data->irq_domain = irq_domain_create_linear(of_fwnode_handle(dev->of_node), MT6379_MAX_IRQ_REG * 8,
 						 &mt6379_irq_domain_ops, data);
 	if (!data->irq_domain)
 		return dev_err_probe(dev, -ENOMEM, "Failed to create IRQ domain\n");

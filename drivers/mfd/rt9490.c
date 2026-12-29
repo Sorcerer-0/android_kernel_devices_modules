@@ -177,7 +177,7 @@ static int rt9490_add_irq_chip(struct rt9490_data *data)
 		return ret;
 	}
 
-	data->irq_domain = irq_domain_add_linear(data->dev->of_node,
+	data->irq_domain = irq_domain_create_linear(of_fwnode_handle(data->dev->of_node),
 						 RT9490_NUM_IRQ_REGS * 8,
 						 &rt9490_irq_domain_ops, data);
 	if (!data->irq_domain) {
