@@ -341,6 +341,7 @@ int hf_manager_create(struct hf_device *device)
 			}
 			sched_setscheduler_nocheck(manager->kworker->task,
 				SCHED_FIFO, &param);
+			wake_up_process(manager->kworker->task);
 		}
 	}
 
@@ -2066,6 +2067,7 @@ static int __init hf_manager_init(void)
 		goto err_device;
 	}
 	sched_setscheduler_nocheck(hfcore.kworker->task, SCHED_FIFO, &param);
+	wake_up_process(hfcore.kworker->task);
 	return 0;
 
 err_device:
