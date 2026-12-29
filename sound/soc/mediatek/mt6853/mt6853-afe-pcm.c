@@ -3093,7 +3093,7 @@ static const struct snd_soc_component_driver mt6853_afe_component = {
 	.probe          = mt6853_afe_component_probe,
 	.open           = mtk_afe_pcm_open,
 	.pointer        = mtk_afe_pcm_pointer,
-	.pcm_construct  = mtk_afe_pcm_new,
+	.pcm_new  = mtk_afe_pcm_new,
 	.copy = mtk_afe_pcm_copy_user,
 };
 

@@ -3283,8 +3283,8 @@ static int mt6781_afe_pcm_platform_probe(struct snd_soc_component *platform)
 const struct snd_soc_component_driver mt6781_afe_component = {
 	.name     = AFE_PCM_NAME,
 	.probe    = mt6781_afe_pcm_platform_probe,
-	.pcm_construct  = mtk_afe_pcm_new,
-	.pcm_destruct = mtk_afe_pcm_free,
+	.pcm_new  = mtk_afe_pcm_new,
+	.pcm_free = mtk_afe_pcm_free,
 	.open = mtk_afe_pcm_open,
 	.pointer = mtk_afe_pcm_pointer,
 	.copy = mtk_afe_pcm_copy_user,
