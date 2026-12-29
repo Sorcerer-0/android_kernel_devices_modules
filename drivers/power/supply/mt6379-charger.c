@@ -1,3 +1,4 @@
+#include <x6837_alarm_compat.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * mt6379-charger.c -- Mediatek MT6379/MT6720 compatible Charger Driver
