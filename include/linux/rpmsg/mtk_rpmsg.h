@@ -25,7 +25,7 @@ struct mtk_rpmsg_info {
 			    ipi_handler_t handler, void *priv);
 	void (*unregister_ipi)(struct platform_device *pdev, u32 id);
 	int (*send_ipi)(struct platform_device *pdev, u32 id,
-			void *buf, unsigned int len, unsigned int wait);
+			const void *buf, unsigned int len, unsigned int wait);
 	int ns_ipi_id;
 };
 
@@ -61,7 +61,7 @@ struct mtk_rpmsg_endpoint {
 struct mtk_rpmsg_operations {
 	int (*mbox_send)(struct mtk_rpmsg_endpoint *mept,
 		struct mtk_rpmsg_channel_info *mchan,
-		void *buf, unsigned int len, unsigned int wait);
+		const void *buf, unsigned int len, unsigned int wait);
 };
 
 struct mtk_rpmsg_device {
