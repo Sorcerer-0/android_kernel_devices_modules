@@ -440,6 +440,11 @@ module_param(is_GED_KPI_enabled, uint, 0644);
 /* for calculating remained time budgets of CPU and GPU:
  *		time budget: the buffering time that prevents fram drop
  */
+/* The ordered KPI worker owns the heads. External readers hold this lock
+ * through the complete lookup and copy, and removal clears the pointer under
+ * the same lock before freeing the head. Never nest it around other locks.
+ */
+static DEFINE_SPINLOCK(gs_main_head_lock);
 struct GED_KPI_HEAD *main_head;
 struct GED_KPI_HEAD *prev_main_head;
 struct GED_KPI_HEAD *last_ux_head;
@@ -1136,6 +1141,12 @@ static GED_BOOL ged_kpi_iterator_delete_func(unsigned long ulID,
 	struct GED_KPI_HEAD *psHead = (struct GED_KPI_HEAD *)pvoid;
 
 	if (psHead) {
+		unsigned long flags;
+
+		spin_lock_irqsave(&gs_main_head_lock, flags);
+		if (main_head == psHead)
+			main_head = NULL;
+		spin_unlock_irqrestore(&gs_main_head_lock, flags);
 		ged_free(psHead, sizeof(struct GED_KPI_HEAD));
 		*pbDeleted = GED_TRUE;
 	}
@@ -1440,6 +1451,7 @@ static void ged_kpi_set_fallback_mode(struct GED_KPI_HEAD *psHead)
 		ged_kpi_check_other_producer_func, (void *) &psHead->ullWnd);
 	spin_unlock_irqrestore(&gs_hashtableLock, ulIRQFlags);
 
+	spin_lock_irqsave(&gs_main_head_lock, ulIRQFlags);
 	/*main_head first init*/
 	if (main_head == NULL)
 		main_head = psHead;
@@ -1471,6 +1483,7 @@ static void ged_kpi_set_fallback_mode(struct GED_KPI_HEAD *psHead)
 		else
 			same_times += 1;
 	}
+	spin_unlock_irqrestore(&gs_main_head_lock, ulIRQFlags);
 	/*prevent overflow*/
 	if (same_times > GED_KPI_MAX_SWITCH_COUNT)
 		same_times = GED_KPI_MAX_SWITCH_COUNT;
@@ -1481,7 +1494,8 @@ static void ged_kpi_set_fallback_mode(struct GED_KPI_HEAD *psHead)
 		(int)(psHead->ullWnd % 0xF), psHead->i32Count);
 	trace_GPU_DVFS__Policy__Common__Commit_Reason(same_times, diff_times);
 	/*check if LB or FB*/
-	if (main_head->t_gpu_fps < GPU_TINY_FPS_THRESHOLD) {
+	if (main_head->t_gpu_fps < GPU_TINY_FPS_THRESHOLD &&
+		main_head->t_gpu_latest) {
 		t_gpu_real_pipe_ratio = div64_u64(main_head->t_gpu_latest_real,
 				main_head->t_gpu_latest);
 		is_offscreen = (t_gpu_real_pipe_ratio > T_GPU_REAL_PIPE_DIFF_RATIO)? true: false;
@@ -1646,8 +1660,10 @@ static void ged_kpi_work_cb(struct work_struct *psWork)
 
 			if (psHead->i32Count < 1
 				&& (psHead->sList.next == &(psHead->sList))) {
+				spin_lock_irqsave(&gs_main_head_lock, ulIRQFlags);
 				if (psHead == main_head)
 					main_head = NULL;
+				spin_unlock_irqrestore(&gs_main_head_lock, ulIRQFlags);
 
 				spin_lock_irqsave(&gs_hashtableLock, ulIRQFlags);
 				ged_kpi_remove_head(ulID);
@@ -2633,6 +2649,7 @@ GED_ERROR ged_kpi_dequeue_buffer_ts(int pid, u64 ullWdnd, int i32FrameID,
 	if (!psMonitor) {
 		pr_info("[GED_KPI]: GED_ERROR_OOM in %s\n",
 			__func__);
+		dma_fence_put(psSyncFence);
 		return GED_ERROR_OOM;
 	}
 
@@ -2681,8 +2698,10 @@ GED_ERROR ged_kpi_queue_buffer_ts(int pid, u64 ullWdnd, int i32FrameID,
 	ret = ged_kpi_time1(pid, ullWdnd, i32FrameID, QedBuffer_length,
 		(void *)psSyncFence);
 
-	if (ret != GED_OK)
+	if (ret != GED_OK) {
+		dma_fence_put(psSyncFence);
 		return ret;
+	}
 
 	psMonitor =
 	(struct GED_KPI_GPU_TS *)ged_alloc(sizeof(struct GED_KPI_GPU_TS));
@@ -2690,6 +2709,7 @@ GED_ERROR ged_kpi_queue_buffer_ts(int pid, u64 ullWdnd, int i32FrameID,
 	if (!psMonitor) {
 		pr_info("GED_ERROR_OOM in %s",
 			__func__);
+		dma_fence_put(psSyncFence);
 		return GED_ERROR_OOM;
 	}
 
@@ -2746,6 +2766,9 @@ void ged_kpi_get_latest_perf_state(long long *t_cpu_remained,
 						long *t_gpu_target)
 {
 #ifdef MTK_GED_KPI
+	unsigned long flags;
+
+	spin_lock_irqsave(&gs_main_head_lock, flags);
 	if (t_cpu_remained != NULL && main_head != NULL &&
 		!(main_head->t_cpu_remained < (-1)*SCREEN_IDLE_PERIOD))
 		*t_cpu_remained = main_head->t_cpu_remained;
@@ -2758,6 +2781,7 @@ void ged_kpi_get_latest_perf_state(long long *t_cpu_remained,
 		*t_cpu_target = main_head->t_cpu_target;
 	if (t_gpu_target != NULL && main_head != NULL)
 		*t_gpu_target = main_head->t_gpu_target;
+	spin_unlock_irqrestore(&gs_main_head_lock, flags);
 #endif /* MTK_GED_KPI */
 }
 /* ------------------------------------------------------------------- */
@@ -3399,10 +3423,14 @@ void ged_kpi_update_t_gpu_latest_uncompleted(void)
 
 int ged_kpi_get_main_bq_uncomplete_count(void)
 {
+	unsigned long flags;
+	int count = -1;
+
+	spin_lock_irqsave(&gs_main_head_lock, flags);
 	if (main_head)
-		return main_head->i32Gpu_uncompleted;
-	else
-		return -1;
+		count = READ_ONCE(main_head->i32Gpu_uncompleted);
+	spin_unlock_irqrestore(&gs_main_head_lock, flags);
+	return count;
 }
 
 int ged_kpi_get_main_bq_uncomplete_dequeue_count(void)
@@ -3481,15 +3509,19 @@ GED_ERROR ged_kpi_hint_frame_info(
 	struct GED_BRIDGE_OUT_HINT_FRAME_INFO *out)
 {
 #ifdef MTK_GED_KPI
+	unsigned long flags;
+
 	if (out == NULL)
 		return GED_ERROR_FAIL;
 
+	spin_lock_irqsave(&gs_main_head_lock, flags);
 	/* No frame has been tracked yet, or its owner is gone */
 	if (main_head == NULL) {
 		out->mainHead_fps_v = 0;
 		out->mainHead_fps_gpu = 0;
 		out->mainHead_BQ_ID = 0;
 		out->eError = GED_ERROR_FAIL;
+		spin_unlock_irqrestore(&gs_main_head_lock, flags);
 		return GED_ERROR_FAIL;
 	}
 
@@ -3497,6 +3529,7 @@ GED_ERROR ged_kpi_hint_frame_info(
 	out->mainHead_fps_v = main_head->target_fps_v;
 	out->mainHead_fps_gpu = main_head->t_gpu_fps;
 	out->mainHead_BQ_ID = main_head->ullWnd;
+	spin_unlock_irqrestore(&gs_main_head_lock, flags);
 	return GED_OK;
 #else
 	return GED_OK;
